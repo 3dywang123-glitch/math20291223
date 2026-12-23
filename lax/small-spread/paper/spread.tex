@@ -1,0 +1,556 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,enumitem,tikz,microtype}
+\usepackage[colorlinks,allcolors=blue!45!black]{hyperref}
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\Exp}{\mathbf E}
+\newcommand{\Prob}{\mathbf P}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\diam}{diam}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+
+\newcommand*{\authorname}{Shadi Wang}
+\newcommand*{\authoraddress}{}
+\newcommand*{\authoremail}{}
+\newcommand*{\authorcheck}{The author has not checked the proofs, and they have not been reviewed by any other person. All checks described above were carried out by language models and by the programs which they wrote.}
+\newcommand*{\authorthanks}{}
+\newcommand*{\arxivid}{}
+\newcommand*{\companionid}{}
+
+\begin{document}
+
+\title[Empty polygons in point sets of small spread]{Many empty pentagons and hexagons\\ in point sets of small spread}
+\ifx\authorname\empty\else\expandafter\author\expandafter{\authorname}\fi
+\ifx\authoraddress\empty\else\address{\authoraddress}\fi
+\ifx\authoremail\empty\else\email{\authoremail}\fi
+\date{December 2026}
+\subjclass[2020]{Primary 52C10; Secondary 05D10, 60D05}
+\keywords{empty convex polygon, $k$-hole, dense point set, spread, monochromatic triangle}
+
+\begin{abstract}
+A $k$-hole of a finite planar point set $P$ in general position is a set of $k$ points of $P$ in convex position whose
+convex hull contains no other point of $P$. Every set of $n$ points has at least quadratically many $3$-holes and $4$-holes.
+The same is believed for $5$-holes and $6$-holes, but the best known lower bounds are only of order $n^{20/11}$ and $n$.
+The spread of $P$ is the ratio of the largest and the smallest distance between two points of $P$. We prove that
+every set of $n\ge30$ points with spread $\Delta$ has at least $c_0n^3/\Delta^2$ $5$-holes and at least $c_0n^3/\Delta^2$ $6$-holes,
+where $c_0>0$ is an absolute constant. In particular, sets with spread $O(\sqrt n)$, known as dense sets, have
+quadratically many $5$-holes and $6$-holes, and all sets with spread $O(n^{\gamma})$, $\gamma<1$, have a
+superlinear number of $6$-holes. For large dense sets we also obtain at least $(1+\eps)n^2$ empty triangles and, for every fixed $c\ge2$, a quadratic number
+of monochromatic triangles with at most $c-2$ interior points in every colouring with $c$ colours.
+All these results follow from one weighted inequality, which holds without any assumption on the spread. Its proof is a short
+averaging argument over thin strips in random directions. The proofs of the main results have been verified in the proof assistant Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+% lax begin Lax363997.PointSets
+Let $P$ be a finite set of points in general position in the plane, that is, no three points of $P$ lie on a line.
+A \emph{$k$-hole} of $P$ is a set of $k$ points of $P$ in convex position whose convex hull contains no other point of $P$.
+We write $X_k(P)$ for the number of $k$-holes of $P$ and $h_k(n)$ for the minimum of $X_k(P)$ over all sets $P$ of $n$ points.
+% lax end
+
+% lax begin Lax363997.EmptyPentagon
+Every set of $10$ points has a $5$-hole \cite{Harborth},
+% lax end
+% lax begin Lax363997.EmptyHexagon
+and every set of $30$ points has a $6$-hole
+\cite{HS};
+% lax end
+that all sufficiently large sets have a $6$-hole was shown in \cite{Gerken,Nicolas}. On the other hand, Horton
+\cite{Horton} constructed arbitrarily large sets without $7$-holes. So $h_k(n)=0$ for $k\ge7$, while for $3\le k\le6$ the
+order of magnitude of $h_k(n)$ is at most $n^2$ \cite{KM,BF,Valtr95,Dumitrescu,BV}. For $k=3,4$ this is the truth:
+$h_3(n)\ge n^2-O(n\log n)$ by B\'ar\'any and F\"uredi \cite{BF}, and $h_4(n)\ge\frac12n^2-O(n)$ by B\'ar\'any (see \cite{Valtr95}) and by
+Dumitrescu \cite{Dumitrescu}; see \cite{Garcia,ABHKPSVV} for better error terms. For $k=5,6$ a quadratic lower bound is conjectured, see \cite{ABHKPSVV,Nic26}, but not known.
+Astudillo-Marb\'an and Sol\'e-Pi \cite{ASP} proved that $h_5(n)$ is at least a constant times $n^{20/11}$. For $k=6$ only linear lower bounds are known. Cutting $P$ into groups of $30$ points
+with parallel lines one gets $h_6(n)\ge\floor{n/30}$ from \cite{HS}, and a theorem of Valtr \cite[Theorem~2]{Valtr12} combined with \cite{HS} gives
+\[ h_6(n)\ \ge\ \frac{n-60}{13}\qquad\text{for }n\ge60. \]
+Quadratic lower bounds are known only under additional assumptions. In \cite{ASP} it is shown that $X_5(P)$ is at least a constant times $n^2/\ell(P)$,
+where $\ell(P)$ is the number of convex layers of $P$. Nicol\'as \cite{Nic26} proved that a set has at least $\delta m^2$ $6$-holes if $m$ of its points, $m$ large, form a convex polygon
+with at most $(\ln2-\eps)m$ points of the set in its interior, where $\delta=\delta(\eps)>0$. It is also open whether $h_3(n)\ge(1+\eps)n^2$ for some $\eps>0$ and all large $n$ \cite{BK,PRS}.
+
+In this note we show that the conjectured bounds hold for a different class of sets, namely for point sets which are not too stretched. The \emph{spread} $\Delta(P)$ of $P$ is
+the ratio of the largest and the smallest distance between two points of $P$. Comparing areas one sees that
+$\Delta(P)\ge\sqrt n-1$ for every set $P$ of $n$ points. Sets with $\Delta(P)\le\alpha\sqrt n$ are called \emph{$\alpha$-dense}. They were introduced by Alon, Katchalski and
+Pulleyblank \cite{AKP} and studied by Valtr \cite{Valtr92,Valtr94,Valtr96}, in particular in connection with the Erd\H os--Szekeres theorem, see also \cite{DT,BD,ABFGV}, and
+in connection with halving lines \cite{EVW,KT}. Much less is known about the larger class of sets with spread $O(n^\gamma)$, $\gamma>\frac12$, and Anti\'c et al.\ \cite{ABFGV} suggest extending results on dense sets to this class. Valtr \cite{Valtr92} constructed arbitrarily large dense sets without $7$-holes, and he concluded his paper with the question whether every large
+dense set has a $6$-hole. The answer is yes by \cite{Gerken,Nicolas}. We show that a dense set has in fact quadratically many $6$-holes.
+
+% lax begin Lax363997.ManyHoles
+\begin{theorem}\label{thm:holes}
+Let $P$ be a set of $n$ points in general position with spread $\Delta$. Then
+\[ X_5(P)\ \ge\ \frac{\floor{n/10}^4}{4\pi^2\,n\,\Delta^2}\qquad\text{and}\qquad X_6(P)\ \ge\ \frac{\floor{n/30}^4}{4\pi^2\,n\,\Delta^2}. \]
+\end{theorem}
+% lax end
+
+If $n\ge30$, both right hand sides are at least $c_0n^3/\Delta^2$ for an absolute constant $c_0>0$. If $\Delta=O(n^\gamma)$ with
+$\frac12\le\gamma<1$, we obtain at least a constant times $n^{3-2\gamma}$ holes. For $k=6$ this is superlinear for every $\gamma<1$, and
+for $k=5$ it improves the general bound $n^{20/11}$ if $\gamma<13/22$. For dense sets the result is best possible up to the constant factor.
+
+\begin{corollary}\label{cor:dense}
+\begin{enumerate}
+\item
+% lax begin Lax363997.DenseSets
+Let $\alpha>(2\sqrt3/\pi)^{1/2}=1.05\ldots$. For $k\in\{3,4,5,6\}$ the minimum number of $k$-holes of an $\alpha$-dense set of $n$ points is of order $n^2$ as $n\to\infty$.
+For $k\ge7$ this minimum is $0$ if $n$ is sufficiently large.
+% lax end
+\item
+% lax begin Lax363997.DenseSetsSmallHoles
+For every $\alpha$ there is an $\eps>0$ such that every sufficiently large $\alpha$-dense set of $n$ points has at least
+$(1+\eps)n^2$ $3$-holes and at least $(\frac12+\eps)n^2$ $4$-holes.
+% lax end
+\end{enumerate}
+\end{corollary}
+
+The assumption on $\alpha$ in (a) is natural, since for $\alpha<(2\sqrt3/\pi)^{1/2}$ there are no large $\alpha$-dense sets \cite[Proposition~4.10]{Valtr92}.
+Part (b) answers, for dense sets, the question of \cite{BK,PRS} mentioned above.
+
+The method applies to other configurations as well. We mention coloured point sets. 
+% lax begin Lax363997.ColouredSets
+A triangle spanned by three points of a coloured set $P$ is \emph{monochromatic} if its
+vertices have the same colour, and its \emph{interior points} are the points of $P$, of whatever colour, in its interior.
+% lax end
+Aichholzer et al.\ \cite{AFFHHU} proved that every set of $n$
+points coloured with two colours determines at least a constant times $n^{5/4}$ monochromatic triangles without interior points, and they conjectured that the correct order is $n^2$.
+Pach and T\'oth \cite{PT} improved the exponent to $4/3$. A proof of the conjecture, together with a formal verification in Lean, was posted very recently \cite{Astra}.
+
+For $c\ge3$ colours a monochromatic triangle without interior points need not exist \cite{DHKS}. 
+% lax begin Lax363997.AlmostEmptyTriangle
+But every sufficiently large set coloured with $c$ colours determines
+a monochromatic triangle with at most $c-2$ interior points \cite{BBBD}, and for $c\ge4$ even one with at most $c-3$ interior points \cite{CGSU}.
+% lax end
+Bhattacharya et al.\ \cite{BDIMPS} proved that there are at least
+a constant times $n^{4/3}$ monochromatic triangles with at most $c-2$ interior points. For $c\ge4$ and at most $c-3$ interior points only a linear lower bound is known, and they ask whether there is a superlinear one.
+
+% lax begin Lax363997.MonochromaticTriangles
+\begin{theorem}\label{thm:colour}
+Let $c\ge2$, and let $s=c-2$ if $c\le3$ and $s=c-3$ if $c\ge4$. There is an integer $g$, depending only on $c$, such that every set of $n$ points in general position with spread $\Delta$,
+coloured with $c$ colours, determines at least
+\[ \frac{\floor{n/g}^4}{4\pi^2\,n\,\Delta^2} \]
+monochromatic triangles with at most $s$ interior points.
+\end{theorem}
+% lax end
+
+So for every fixed number of colours, dense sets have quadratically many such triangles. If the spread is $O(n^\gamma)$, we obtain at least a constant times $n^{3-2\gamma}$ of them.
+This is superlinear for every $\gamma<1$, which answers the question of \cite{BDIMPS} for these sets, and it improves the exponent $4/3$ if $\gamma<5/6$. For $c=2$ and large $n$ the theorem follows from \cite{Astra},
+apart from the explicit constant. More results on coloured sets are given in Section~\ref{sec:colour}.
+
+\subsection*{The idea}
+The simplest linear lower bound for $h_6(n)$ comes from cutting $P$ into $\floor{n/30}$ groups with parallel lines. Each group contains a $6$-hole.
+We do this in \emph{every} direction, see Figure~\ref{fig:strips}, and ask how often we find the same hole. The groups lie in disjoint strips, so
+a typical strip has width about $30\diam(P)/n$. A hole of diameter $d$ fits into a strip of width $w$ only for a proportion $O(w/d)$ of all directions.
+Hence, if the holes which we find have diameter at least $\eps\diam(P)$, then each of them is found in a proportion $O(1/(\eps n))$ of
+the directions, and there must be at least a constant times $n^2$ of them. Short holes would be found more often. But each of them contains a pair of points at a small
+distance, and in a set of small spread there are few such pairs. Points could be concentrated near a curve or in many small clusters,
+and then this last step fails. For this reason the argument does not give a quadratic bound for all point sets.
+Thin rectangles in random position were already used by Valtr \cite[Section~2]{Valtr92}, who showed in this way that a dense set of $n$ points contains at least a constant times $n^{1/3}$ points in convex position.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=.98]
+\input{figure_strips.tex}
+\end{tikzpicture}
+\caption{A set of $25$ points is cut into five groups of five points by strips orthogonal to $u$. Every group contains a $4$-hole.}\label{fig:strips}
+\end{figure}
+
+The precise form of the argument does not mention the spread at all. We state it for general configurations.
+
+% lax begin Lax363997.HereditaryPatterns
+\begin{definition}
+From now on, a \emph{point set} is a finite set of points in general position in the plane. Its points may be coloured, and subsets inherit the colours.
+A \emph{hereditary pattern} $\Lo$ assigns to every point set $Q$ a family $\Lo(Q)$ of subsets of $Q$, each with at least two elements, in such a way that
+\[ \Lo(P\cap K)\subseteq\Lo(P)\qquad\text{for every point set $P$ and every convex set $K\subseteq\R^2$.} \]
+For integers $g\ge2$ and $h\ge1$ we say that $\Lo$ is of \emph{type} $(g,h)$ if $|\Lo(Q)|\ge h$ for all sets $Q$ of $g$ points.
+If a pattern refers to sets coloured with $c$ colours, then only such sets are considered in this definition.
+\end{definition}
+% lax end
+
+For example, the $k$-holes form a hereditary pattern, because the convex hull of a subset of $P\cap K$ is contained in $K$. By the results quoted above the pattern of
+$5$-holes is of type $(10,1)$, and the pattern of $6$-holes is of type $(30,1)$.
+
+% lax begin Lax363997.WeightedInequality
+\begin{theorem}\label{thm:weighted}
+Let $\Lo$ be a hereditary pattern of type $(g,h)$, let $P$ be a set of $n\ge2$ points and $m=\floor{n/g}$. Then
+\[ \sum_{L\in\Lo(P)}\frac{\diam(P)}{\diam(L)}\ \ge\ \frac{2h}{\pi}\,m^2 . \]
+\end{theorem}
+% lax end
+
+Whether a set of points is a hole depends only on the order type of $P$. So for holes the inequality holds for all realizations of the order type at once, for example for all affine images of $P$.
+The order of magnitude is best possible, see Section~\ref{sec:remarks}.
+
+To pass from the weighted sum to the number of holes, one has to control the short ones. 
+% lax begin Lax363997.ClosePairs
+For $\rho>0$ let
+\[ E_\rho(P)=\sum\frac1{|pq|}, \]
+where the sum is over all unordered pairs of points $p,q\in P$ with $0<|pq|\le\rho$.
+% lax end
+
+% lax begin Lax363997.LongMembers
+\begin{theorem}\label{thm:energy}
+Let $\Lo$ be a hereditary pattern of type $(g,h)$, let $P$ be a set of $n$ points and $m=\floor{n/g}$. Let $Z\subseteq P$ be a set of $z<m$ points,
+possibly empty, and let $Q=P\setminus Z$. Then for every $\rho>0$ the number of members $L\in\Lo(P)$ with $L\subseteq Q$ and $\diam(L)>\rho$ is at least
+\[ h\rho\left(\frac{2(m-z)^2}{\pi\diam(Q)}-E_\rho(Q)\right). \]
+\end{theorem}
+% lax end
+
+The set $Z$ allows us to discard some badly placed points. It is empty in the proofs of Theorems~\ref{thm:holes} and~\ref{thm:colour}.
+
+Theorems~\ref{thm:weighted} and~\ref{thm:energy} are proved in Section~\ref{sec:strips}. Section~\ref{sec:spread} deals with sets of small spread and contains the proofs
+of Theorem~\ref{thm:holes} and Corollary~\ref{cor:dense}. Coloured sets are treated in Section~\ref{sec:colour}. In Section~\ref{sec:further} we show that the
+bounds are stable under adding points, prove a quadratic bound for random points, and describe the structure of sets with few holes. Section~\ref{sec:remarks} contains
+remarks and open problems. We make no attempt to optimize the constants.
+
+\subsection*{Methodology}
+We describe how the results were obtained and how they were checked.
+
+\smallskip\noindent\emph{Use of AI.} This paper was produced in December 2026 with extensive use of artificial intelligence. The author initiated the project and set its goals. The choice of the
+problem, the theorems and their proofs, the survey of the literature, the text, the figure, all computer programs and the formal proofs were generated by large language models.
+The models also checked the proofs line by line and compared the quoted results with the sources.
+
+\smallskip\noindent\emph{Formal verification.} All lemmas, theorems, propositions and corollaries of this paper have been formalized and verified in the proof assistant Lean~4 with the library Mathlib. Two of the results which we quote from the literature are proved there as well.
+The first one is the theorem of Harborth \cite{Harborth} that every set of $10$ points has a $5$-hole. Its formal proof reduces the statement to a propositional formula and refutes this formula by a resolution proof with $631$ derived clauses, which was found with a SAT solver and is checked by the kernel of Lean. The second one is the pair of identities~\eqref{eq:garcia} of Garc\'ia.
+So the formal versions of the statements on $5$-holes, of Corollary~\ref{cor:dense}(b) and of Theorem~\ref{thm:colour} for two colours depend on no assumptions except for the standard axioms of Lean.
+The other existence theorems which we quote are not proved there, but appear as explicit assumptions. These are the theorem that every set of $30$ points has a $6$-hole \cite{HS}, which has been formally verified by Subercaseaux et al.\ \cite{SNGCCH}, in the statements on $6$-holes, and the existence of the monochromatic triangles in Theorem~\ref{thm:colour} for $c\ge3$ colours.
+The upper bounds in Corollary~\ref{cor:dense}(a) are verified without any assumption in the Lean files of the companion paper \cite{Upper}, because they need the construction which is formalized there. The remarks in Section~\ref{sec:remarks} have not been formalized.
+The formal proofs were checked by the kernel of Lean and by a second, independent proof checker. They are also contained in the entry lax-363997 of the Lax Lean Archive.
+
+\smallskip\noindent\emph{Numerical tests.} The lemmas, the inequalities in Theorems~\ref{thm:weighted}, \ref{thm:energy} and~\ref{thm:spread} and the identities~\eqref{eq:garcia} were also tested by computer on random and on structured point sets. The constants were checked with the computer algebra system SymPy.
+The Lean files and the test programs are available at
+\url{https://github.com/3dywang123-glitch/math20291223}\ifx\arxivid\empty\else\ and as ancillary files of the arXiv version of this paper (\href{https://arxiv.org/abs/\arxivid}{arXiv:\arxivid})\fi.
+
+\smallskip\noindent\emph{Verification by the author.} \ifx\authorcheck\empty\textcolor{red}{[To be completed by the author.]}\else\authorcheck\fi
+
+\section{Strips in random directions}\label{sec:strips}
+
+For a unit vector $u$ and a pair $e=\{p,q\}$ of points we write $|e|=|pq|$ and $|e|_u=|\langle p-q,u\rangle|$. The latter is the length of the projection of the segment $pq$ onto a line with
+direction $u$. We put $(x)_+=\max(x,0)$.
+
+% lax begin Lax363997.RandomDirections
+\begin{lemma}\label{lem:angle}
+Let $e$ be a pair of distinct points, let $w>0$ and let $u$ be a uniformly distributed random unit vector. Then
+\[ \Exp\Bigl(1-\frac{|e|_u}{w}\Bigr)_+\ \le\ \frac{\pi}{8}\cdot\frac{w}{|e|}. \]
+\end{lemma}
+% lax end
+
+% lax begin Lax363997Proofs.RandomDirections.expectation_le
+\begin{proof}
+Put $t=w/|e|$. Then $|e|_u/w=y/t$ with $y=|\cos\varphi|$ and $\varphi$ uniformly distributed. The variable $y$ has density $\frac2\pi(1-y^2)^{-1/2}$ on $(0,1)$ and
+mean $2/\pi$. Let $F(t)$ be the expectation in question. If $t\ge1$, then
+\[ F(t)=1-\frac{2}{\pi t}=\frac{\pi t}8-\frac{(\pi t-4)^2}{8\pi t}\le\frac{\pi t}8 . \]
+If $t<1$, we substitute $y=tx$ and obtain
+\[ \frac{F(t)}t=\frac2\pi\int_0^1\frac{1-x}{\sqrt{1-t^2x^2}}\,dx\ \le\ \frac2\pi\int_0^1\frac{1-x}{\sqrt{1-x^2}}\,dx=\frac2\pi\Bigl(\frac\pi2-1\Bigr)=1-\frac2\pi<\frac\pi8 . \qedhere\]
+\end{proof}
+% lax end
+
+% lax begin Lax363997.Strips
+\begin{lemma}\label{lem:strips}
+Let $g\ge2$ be an integer, let $P$ be a set of $n$ points, $m=\floor{n/g}$, and let $Z\subset P$ be a set of $z<m$ points. Let $u$ be a unit vector such that the numbers $\langle p,u\rangle$, $p\in P$, are pairwise distinct. Then
+there are $s\ge m-z$ pairwise disjoint closed strips $S_1,\dots,S_s$ orthogonal to $u$, each of which contains exactly $g$ points of $P$ and no point of $Z$, and whose widths satisfy
+$w_1+\dots+w_s\le\diam(P\setminus Z)$.
+\end{lemma}
+% lax end
+
+% lax begin Lax363997Proofs.Strips.exists_strips
+\begin{proof}
+Order the points of $P$ by the value of $\langle p,u\rangle$ and divide the first $mg$ of them into $m$ blocks of $g$ consecutive points. For each block consider the smallest closed strip orthogonal to $u$
+which contains it. These $m$ strips are disjoint, and each contains no other points of $P$ than its block. At most $z$ of them contain a point of $Z$. We discard these strips. Both boundary lines
+of each remaining strip contain points of $P\setminus Z$, so the sum of the widths is at most the length of the projection of $P\setminus Z$ in the direction $u$.
+\end{proof}
+% lax end
+
+% lax begin Lax363997Proofs.LongMembers.card_long_ge
+\begin{proof}[Proof of Theorems~\ref{thm:weighted} and~\ref{thm:energy}]
+In the proof of Theorem~\ref{thm:weighted} we may assume $m\ge1$, and we put $Z=\emptyset$, $z=0$ and $Q=P$. Let $D=\diam(Q)$, let $w>0$ and $f(x)=(1-x/w)_+$. This is a non-increasing function with
+$f(x)\ge1-x/w$. For every $L\in\Lo(P)$ we fix a pair $e(L)\subseteq L$ with $|e(L)|=\diam(L)$.
+
+Let $u$ be a uniformly distributed random unit vector. With probability $1$ the assumption of Lemma~\ref{lem:strips} is satisfied, and we consider the strips $S_1,\dots,S_s$ given by the lemma. Since $S_i$ is convex and contains
+$g$ points of $P$, there are $h$ distinct members $L_{i1},\dots,L_{ih}$ of $\Lo(P\cap S_i)\subseteq\Lo(P)$. The strips are disjoint, so all the sets $L_{ij}$ are distinct. They are contained in $Q$.
+Since $L_{ij}\subset S_i$, we have
+\begin{equation}\label{eq:mono}
+ f(w_i)\le f(|e|_u)\qquad\text{for every pair } e\subseteq L_{ij},
+\end{equation}
+and by Lemma~\ref{lem:strips}
+\begin{equation}\label{eq:sum}
+ \sum_{i=1}^sf(w_i)\ \ge\ s-\frac1w\sum_{i=1}^sw_i\ \ge\ m-z-\frac Dw .
+\end{equation}
+
+For Theorem~\ref{thm:weighted} we apply \eqref{eq:mono} to the pairs $e(L_{ij})$ and get
+\[ h\Bigl(m-\frac Dw\Bigr)\le\sum_{i=1}^s\sum_{j=1}^hf\bigl(|e(L_{ij})|_u\bigr)\le\sum_{L\in\Lo(P)}f\bigl(|e(L)|_u\bigr). \]
+We take expectations and use Lemma~\ref{lem:angle}. This gives
+\[ h\Bigl(m-\frac Dw\Bigr)\le\frac{\pi w}8\sum_{L\in\Lo(P)}\frac1{\diam(L)} , \]
+and the theorem follows if we choose $w=2D/m$.
+
+For Theorem~\ref{thm:energy} let $\Lo_\rho$ be the family of all $L\in\Lo(P)$ with $L\subseteq Q$ and $\diam(L)>\rho$. We call the strip $S_i$ \emph{short} if one of the sets $L_{i1},\dots,L_{ih}$ has
+diameter at most $\rho$. In this case let $e_i$ be the pair $e(L_{ij})$ for one such set. The pairs $e_i$ belonging to different short strips are distinct. By \eqref{eq:mono} we have
+\[ h f(w_i)\le h f(|e_i|_u)\ \text{ if $S_i$ is short,}\qquad h f(w_i)\le\sum_{j=1}^hf\bigl(|e(L_{ij})|_u\bigr)\ \text{ otherwise.} \]
+We sum over $i$ and use \eqref{eq:sum}. This gives
+\[ h\Bigl(m-z-\frac Dw\Bigr)\ \le\ \sum_{L\in\Lo_\rho}f\bigl(|e(L)|_u\bigr)+h\sum_{e\subseteq Q,\ |e|\le\rho}f(|e|_u) . \]
+Taking expectations and using Lemma~\ref{lem:angle} we obtain
+\[ h\Bigl(m-z-\frac Dw\Bigr)\ \le\ \frac{\pi w}8\Bigl(\frac{|\Lo_\rho|}\rho+h\,E_\rho(Q)\Bigr). \]
+With $w=2D/(m-z)$ this is the inequality claimed in Theorem~\ref{thm:energy}.
+\end{proof}
+% lax end
+
+\section{Sets of small spread}\label{sec:spread}
+
+% lax begin Lax363997.Packing
+\begin{lemma}\label{lem:packing}
+Let $Q$ be a set of $N$ points with pairwise distances at least $1$. Then $E_\rho(Q)\le4N\rho$ for every $\rho>0$.
+\end{lemma}
+% lax end
+
+% lax begin Lax363997Proofs.Packing.energy_le
+\begin{proof}
+We show that $\sum_q1/|pq|\le8\rho$ for every $p\in Q$, where the sum is over all $q\in Q$ with $0<|pq|\le\rho$. The lemma follows by summing over $p$, since every pair is then counted twice.
+The function $1/|x|$ is subharmonic in $\R^2\setminus\{0\}$. So for every $q$ in the sum, $1/|q-p|$ is at most the average of $1/|x-p|$ over the disc of radius $\frac12$ with centre $q$. These discs
+have disjoint interiors, area $\pi/4$, and are contained in the annulus $\frac12\le|x-p|\le\rho+\frac12$. Therefore
+\[ \sum_q\frac1{|pq|}\ \le\ \frac4\pi\int_{\frac12\le|x|\le\rho+\frac12}\frac{dx}{|x|}=\frac4\pi\cdot2\pi\rho=8\rho . \qedhere\]
+\end{proof}
+% lax end
+
+% lax begin Lax363997.SmallSpread
+\begin{theorem}\label{thm:spread}
+Let $\Lo$ be a hereditary pattern of type $(g,h)$ and let $P$ be a set of $n$ points with spread $\Delta$. Then
+\[ |\Lo(P)|\ \ge\ h\,\frac{\floor{n/g}^4}{4\pi^2\,n\,\Delta^2}. \]
+\end{theorem}
+% lax end
+
+% lax begin Lax363997Proofs.SmallSpread.card_ge
+\begin{proof}
+Let $m=\floor{n/g}$. We may assume that $m\ge1$ and that the smallest distance between points of $P$ is $1$, so that $\diam(P)=\Delta$. By Theorem~\ref{thm:energy} with $Z=\emptyset$ and Lemma~\ref{lem:packing},
+\[ |\Lo(P)|\ \ge\ h\rho\Bigl(\frac{2m^2}{\pi\Delta}-4n\rho\Bigr)\qquad\text{for all }\rho>0 . \]
+For $\rho=m^2/(4\pi n\Delta)$ the expression in brackets is $m^2/(\pi\Delta)$, and the result follows.
+\end{proof}
+% lax end
+
+Theorem~\ref{thm:holes} is the special case of $5$-holes, where $(g,h)=(10,1)$, and of $6$-holes, where $(g,h)=(30,1)$. The proof shows a little more: the lower bound holds already for
+the number of holes with diameter greater than $m^2\diam(P)/(4\pi n\Delta^2)$. In an $\alpha$-dense set this is at least a positive constant, depending on $\alpha$, times $\diam(P)$.
+
+\begin{remark}
+A simpler bound follows from Theorem~\ref{thm:weighted} alone. Since $\diam(L)\ge\diam(P)/\Delta$ for every $L\in\Lo(P)$, we have
+\[ |\Lo(P)|\ \ge\ \frac{2h}\pi\cdot\frac{\floor{n/g}^2}\Delta . \]
+This already gives a superlinear number of $6$-holes if $\Delta=O(n^\gamma)$ with $\gamma<1$. If $n/\Delta$ is large, it is weaker than Theorem~\ref{thm:spread}, but it has the better constant.
+For instance, for $6$-holes in $2$-dense sets it exceeds $\floor{n/30}$ for all $n\ge10^4$, and the linear bound $(n-60)/13$ mentioned in the introduction for all $n\ge5\cdot10^4$.
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dense}]
+(a) The lower bounds hold for all point sets if $k=3,4$ \cite{BF}, and they follow from Theorem~\ref{thm:holes} if $k=5,6$. For the upper bounds we use that, by \cite{Valtr92,BV}, there are arbitrarily small perturbations of the $M\times M$ square grid
+which are in general position, have $O(M^4)$ $k$-holes for $k=3,4,5,6$, and no $7$-holes. We apply a linear map which takes $\mathbb Z^2$ to the hexagonal lattice with minimum distance $1$. This does not affect the holes.
+A disc of diameter $d$ contains $(1+o(1))\pi d^2/(2\sqrt3)$ points of the hexagonal lattice. So for a suitable $M=O(\sqrt n)$ there is a disc $C$ of diameter $d=(1+o(1))(2\sqrt3/\pi)^{1/2}\sqrt n$ which contains at least $n$ points of the image of the unperturbed grid in its interior.
+If the perturbation is small enough, $C$ contains at least $n$ points of the perturbed set. Every hole of the set of these points is a hole of the whole perturbed set, because $C$ is convex. Finally, we delete vertices of the convex hull, one after the other, until $n$ points are left, which does not create new holes.
+The resulting set has $O(n^2)$ $k$-holes for $k\le6$, no $7$-holes, and spread at most $(1+o(1))(2\sqrt3/\pi)^{1/2}\sqrt n$.
+
+(b) We use identities of Garc\'ia \cite{Garcia}, see also \cite[Theorem~5]{ABHKPSVV}. 
+% lax begin Lax363997.GeneratedHoles
+Let $H$ be a $5$-hole of $P$, let $p$ be its leftmost
+point (the lower one, if there are two), and let $q,q'$ be the neighbours of $p$ on the boundary of $\conv(H)$. The $3$-hole $H\setminus\{q,q'\}$ and the two $4$-holes $H\setminus\{q\}$ and $H\setminus\{q'\}$ are said to be \emph{generated} by $H$. Let $X_3^*(P)$ and $X_4^*(P)$ be the
+numbers of $3$-holes and of $4$-holes generated by at least one $5$-hole of $P$, and let $v$ be the number of vertices of $\conv(P)$. Then
+\begin{equation}\label{eq:garcia}
+ X_3(P)=n^2-5n+v+4+X_3^*(P),\qquad X_4(P)=\frac{n^2}2-\frac{7n}2+v+3+X_4^*(P).
+\end{equation}
+% lax end
+The identities are stated for sets in which no two points have the same $x$-coordinate. Since we may rotate $P$ by a small angle, they hold in general with the above convention.
+Whether a hole is generated by $H$ depends only on $H$. Hence the generated $3$-holes and the generated $4$-holes are hereditary patterns, of types $(10,1)$ and $(10,2)$. By Theorem~\ref{thm:spread},
+\[ X_3^*(P)\ge\frac{\floor{n/10}^4}{4\pi^2n\Delta^2}\qquad\text{and}\qquad X_4^*(P)\ge\frac{2\floor{n/10}^4}{4\pi^2n\Delta^2}. \]
+For $\Delta\le\alpha\sqrt n$ both are at least a positive constant times $n^2$.
+\end{proof}
+
+\section{Coloured point sets}\label{sec:colour}
+
+\begin{proof}[Proof of Theorem~\ref{thm:colour}]
+The monochromatic triangles with at most $s$ interior points form a hereditary pattern, because a triangle with vertices in $P\cap K$ contains no other points of $P$ than those of $P\cap K$.
+By \cite{GHHH} for $c=2$, by \cite{BBBD} for $c=3$ and by \cite{CGSU} for $c\ge4$, there is an integer $g$ such that every set of $g$ points coloured with $c$ colours determines at least one such triangle.
+So the pattern is of type $(g,1)$, and the result is a special case of Theorem~\ref{thm:spread}.
+\end{proof}
+
+One can take $g=9$ for $c=2$ \cite{GHHH}, $g=13$ for $c=3$ \cite{BBBD}, and $g=145$ for $c=4$ \cite{CGSU}. For $c=2$ the slightly weaker value $g=10$ follows directly from \cite{Harborth}, since three vertices of a $5$-hole have the same colour.
+
+In the same way every theorem on the existence of a coloured configuration with few interior points gives a quadratic lower bound for dense sets.
+A \emph{monochromatic $r$-gon} of a coloured point set $P$ is a simple, not necessarily convex, polygon with $r$ vertices, all of which are points of $P$ of the same colour. The points of $P$ in its interior are called its interior points.
+
+% lax begin Lax363997.MonochromaticPolygons
+\begin{corollary}\label{cor:colour}
+Let $c\ge2$, $r\ge3$ and $s\ge0$ be integers such that every sufficiently large point set coloured with $c$ colours determines a monochromatic $r$-gon with at most $s$ interior points. Then for every $\alpha$ there is an $\eps>0$ such that every sufficiently large $\alpha$-dense
+set of $n$ points coloured with $c$ colours determines at least $\eps n^2$ monochromatic $r$-gons with at most $s$ interior points. The same is true for convex $r$-gons.
+\end{corollary}
+% lax end
+
+% lax begin Lax363997Proofs.MonochromaticPolygons.many_polygons
+\begin{proof}
+Let $\Lo(Q)$ be the family of the vertex sets of these $r$-gons in $Q$. An $r$-gon with vertices in $P\cap K$ is contained in $K$, so it has the same interior points with respect to $P\cap K$ and to $P$. Hence $\Lo$ is hereditary. By assumption it is of type $(g,1)$ for some $g$, and Theorem~\ref{thm:spread} applies.
+\end{proof}
+% lax end
+
+So each existence theorem for general sets becomes a quadratic lower bound for dense sets. The assumption is known to hold, for example,
+\begin{itemize}[leftmargin=2em]
+\item for $r=3$ and $s$ as in Theorem~\ref{thm:colour}, and for large $c$ even for smaller $s$ \cite{BDIMS1};
+\item for $c=2$ and $(r,s)=(4,0)$ \cite{AHHHV}, $(r,s)=(6,1)$ \cite{BDIMS2}, and $s=\floor{(r-2)/2}$ for every $r\ge3$ \cite{BDIMS2};
+\item for convex quadrilaterals with $s=2c-3$ \cite{CGSU}.
+\end{itemize}
+For general sets we know of quadratic lower bounds only for $r=3$, namely for $s\ge c-1$ \cite{BDIMPS} and for $c=2$, $s=0$ \cite{Astra}.
+
+The perturbed grids used in the proof of Corollary~\ref{cor:dense}(a) have only $O(n^2)$ empty triangles. So for $c=2$ the quadratic order in Theorem~\ref{thm:colour} is best possible for dense sets.
+
+\section{Further consequences}\label{sec:further}
+
+\subsection*{Adding points}
+A quadratic number of holes in a dense set cannot be destroyed by adding a few points. It is even enough that a dense set is contained in some convex part of $P$.
+
+% lax begin Lax363997.AddedPoints
+\begin{proposition}\label{prop:noise}
+Let $\Lo$ be a hereditary pattern of type $(g,h)$, let $P$ be a point set and $K$ a convex set. Suppose that $P\cap K$ is the disjoint union of a set $Q$ of $N\ge4g$ points with spread $\Delta$ and a set $Z$ of at
+most $N/(2g)$ points. Then
+\[ |\Lo(P)|\ \ge\ \frac{h}{1024\pi^2g^4}\cdot\frac{N^3}{\Delta^2}. \]
+\end{proposition}
+% lax end
+
+% lax begin Lax363997Proofs.AddedPoints.card_ge
+\begin{proof}
+We may replace $P$ by $P\cap K$ and assume that the smallest distance between points of $Q$ is $1$. Let $z=|Z|$ and $m=\floor{(N+z)/g}$. Then $m-z\ge N/g-1-N/(2g)\ge N/(4g)$. By Theorem~\ref{thm:energy} and Lemma~\ref{lem:packing} we have
+\[ |\Lo(P)|\ge h\rho(A-4N\rho)\qquad\text{with}\qquad A=\frac{2}{\pi\Delta}\Bigl(\frac N{4g}\Bigr)^2=\frac{N^2}{8\pi g^2\Delta} \]
+for all $\rho>0$. For $\rho=A/(8N)$ the right hand side is $hA^2/(16N)$, which is the bound claimed.
+\end{proof}
+% lax end
+
+\subsection*{Random points}
+A set of $n$ random points in a square has spread of order $n$, because some pairs of points are very close. So Theorem~\ref{thm:spread} gives only a linear bound. But Theorem~\ref{thm:energy} is sensitive only to the average number of close pairs. For uniformly distributed points in a convex body the expected number of $k$-holes is known to be of
+order $n^2$ for every fixed $k\ge3$ \cite{BSV,BSV2}. For the patterns considered here one can prove a quadratic lower bound without any assumptions on the density.
+
+% lax begin Lax363997.RandomPoints
+\begin{proposition}\label{prop:random}
+Let $\mu$ be a probability measure on $\R^2$ which is absolutely continuous with respect to the Lebesgue measure, and let $\Lo$ be a hereditary pattern of type $(g,h)$. There is a constant $\kappa=\kappa(\mu,g)>0$ such that for all sufficiently large $n$ a set $P$ of $n$ independent $\mu$-random points satisfies
+$\Exp|\Lo(P)|\ge\kappa n^2$. If the pattern refers to coloured sets, this holds for every colouring, which may even depend on $P$.
+(If $|\Lo(P)|$ is not measurable, $\Exp|\Lo(P)|$ stands for the supremum of $\Exp Y$ over all integrable random variables $Y\le|\Lo(P)|$.)
+\end{proposition}
+% lax end
+
+% lax begin Lax363997Proofs.RandomPoints.expectation_ge
+\begin{proof}
+With probability $1$ the set $P$ is in general position. Let $f$ be the density of $\mu$, and let $B$ be a disc with $b=\mu(B)>0$ and radius $r$. Since $f$ is finite almost everywhere, there is a number $a>0$
+such that the set $U=\{x\in B:f(x)>a\}$ satisfies $\mu(U)\le b/(8g)$.
+
+Let $P'=P\cap B$, $Z=P\cap U$, $Q=P'\setminus Z$ and $m=\floor{|P'|/g}$. Since $\Exp|P'|=bn$ and $\Exp|Z|=\mu(U)n\le bn/(8g)$, we have $\Exp(m-|Z|)\ge bn/g-1-bn/(8g)\ge bn/(2g)$ if $n$ is large, and hence $\Exp(m-|Z|)_+^2\ge b^2n^2/(4g^2)$. Since $f\le a$ on $B\setminus U$,
+\[ \Exp E_\rho(Q)\ \le\ \frac{n^2}2\int_Bf(x)\int_{|y-x|\le\rho}\frac{a}{|x-y|}\,dy\,dx=\pi ab\rho\,n^2 . \]
+We have $\diam(Q)\le2r$. By Theorem~\ref{thm:energy}, applied to $P'$,
+\[ |\Lo(P)|\ \ge\ |\Lo(P')|\ \ge\ h\rho\Bigl(\frac{(m-|Z|)_+^2}{\pi r}-E_\rho(Q)\Bigr), \]
+which is trivially true if $m\le|Z|$. Taking expectations we obtain
+\[ \Exp|\Lo(P)|\ \ge\ h\rho\,n^2\Bigl(\frac{b^2}{4\pi rg^2}-\pi ab\rho\Bigr) , \]
+and the right hand side is a positive constant times $n^2$ if $\rho$ is chosen small enough in terms of $a$, $b$, $r$ and $g$.
+\end{proof}
+% lax end
+
+\subsection*{Sets with few holes}
+Theorem~\ref{thm:energy} can also be read in the opposite direction. If a set has few $6$-holes, then many of them must be very small.
+
+% lax begin Lax363997.FewMembers
+\begin{proposition}\label{prop:few}
+Let $\Lo$ be a hereditary pattern of type $(g,1)$, let $P$ be a set of $n\ge g$ points, $m=\floor{n/g}$ and $X=|\Lo(P)|$. Then $\Lo(P)$ contains at least $m/2$ pairwise disjoint sets of diameter at most $2\pi X\diam(P)/m^2$.
+\end{proposition}
+% lax end
+
+% lax begin Lax363997Proofs.FewMembers.exists_small_members
+\begin{proof}
+Let $D=\diam(P)$, $\rho=2\pi XD/m^2$, $w=4D/m$ and $f(x)=(1-x/w)_+$. For a random direction $u$ we choose strips $S_i$ and one set $L_i\in\Lo(P\cap S_i)$ for each $i$ as in Section~\ref{sec:strips}, with $Z=\emptyset$. The sets $L_i$ are pairwise disjoint. Suppose that for almost every $u$ fewer than
+$m/2$ of them have diameter at most $\rho$. As $f\le1$, we get from \eqref{eq:mono} and \eqref{eq:sum}
+\[ m-\frac Dw\ <\ \frac m2+\sum_{L\in\Lo(P),\ \diam(L)>\rho}f\bigl(|e(L)|_u\bigr). \]
+By Lemma~\ref{lem:angle} the expectation of the sum is at most $\frac{\pi w}{8\rho}X=\frac m4$. So $\frac34m<\frac34m$, a contradiction.
+\end{proof}
+% lax end
+
+For example, let $P$ be a set with at most $Cn$ $6$-holes. Then in \emph{every} realization of the order type of $P$ there are at least $\frac12\floor{n/30}$ pairwise disjoint $6$-holes whose diameter is at most $C'\diam(P)/n$, where $C'$ depends only on $C$.
+
+\section{Remarks and open problems}\label{sec:remarks}
+
+\subsection*{Theorem~\ref{thm:weighted} is sharp up to the constant}
+Let $P$ be a perturbation of the $M\times M$ grid as in \cite{Valtr92,BV}, where the points of every lattice line form a Horton set, and let $n=M^2$. The proof of the quadratic upper bound applies to every square subgrid. So a subgrid with $t\times t$ points spans only $O(t^4)$ $k$-holes, $3\le k\le6$. Covering the grid by $O(M^2/t^2)$
+subgrids of size $2t\times2t$ we see that $P$ has $O(M^2t^2)$ $k$-holes of diameter at most $t$. Summing over $t=1,2,4,\dots$ up to $2M$ we get
+\[ \sum_H\frac{\diam(P)}{\diam(H)}=O\Bigl(\sum_t\frac Mt\,M^2t^2\Bigr)=O(M^4)=O(n^2). \]
+
+\subsection*{The exponent \texorpdfstring{$3-2\gamma$}{3-2gamma}}
+For spread $n^\gamma$ with $\frac12<\gamma<1$ we do not know whether the exponent $3-2\gamma$ in Theorem~\ref{thm:holes} can be improved. We only count holes which are found in a strip with $g$ points. If $P$ consists of about $n^{2\gamma-1}$ clusters of $n^{2-2\gamma}$ points each, all these holes may be contained in single clusters. For a better exponent one has to find holes with vertices in different clusters.
+
+\medskip\noindent\textbf{Problem 1.} Is there for every $\gamma\in(\frac12,1)$ a constant $\beta>3-2\gamma$ such that every set of $n$ points with spread at most $n^\gamma$ has $\Omega(n^\beta)$ $6$-holes?
+
+\medskip
+The answer is positive for $5$-holes if $\gamma>13/22$, by the general bound of \cite{ASP}. For $\gamma=1$, where our bound is only linear, the class of sets is already quite rich. For example, it contains all sets with $x$-coordinates $1,\dots,n$ whose $y$-coordinates are small, and hence a realization of the order type of every Horton set.
+
+\medskip\noindent\textbf{Problem 2.} Is there a constant $\delta>0$ such that every set of $n$ points with spread at most $n$ has $\Omega(n^{1+\delta})$ $6$-holes?
+
+\subsection*{General position}
+The assumption that no three points are collinear is not used in the proofs in Section~\ref{sec:strips}. It is only needed for the existence of holes. If one defines a $5$-hole by five points in strictly convex position with no other points in their convex hull, then every set of $328\ell^2$ points without $\ell$ collinear points has a $5$-hole \cite{BDJPSSVW}.
+Hence, for fixed $\ell$, every large dense set without $\ell$ collinear points has quadratically many $5$-holes.
+
+\subsection*{Higher dimensions}
+The arguments of Section~\ref{sec:strips} carry over to $\R^d$ if strips are replaced by slabs between parallel hyperplanes. For a hereditary pattern of type $(g,h)$ and sets of $n$ points in $\R^d$ with spread $\Delta$ one
+obtains in this way a lower bound of order $(n^{2d-1}/\Delta^d)^{1/(d-1)}$ instead of $n^3/\Delta^2$. If $\Delta=O(n^{1/d})$, this is of order $n^2$ again. For $d\ge3$ it is probably far from the truth, since the expected number of $k$-holes
+of $n$ random points in a convex body is of order $n^d$ for every fixed $k\ge d+1$ \cite{BSV2}.
+
+\ifx\authorthanks\empty\else
+\subsection*{Acknowledgements}
+\authorthanks
+\fi
+
+\begin{thebibliography}{99}
+\bibitem{AFFHHU} O. Aichholzer, R. Fabila-Monroy, D. Flores-Pe\~naloza, T. Hackl, C. Huemer, J. Urrutia, Empty monochromatic triangles, Comput. Geom. 42 (2009), 934--938, \doi{10.1016/j.comgeo.2009.04.002}.
+\bibitem{ABHKPSVV} O. Aichholzer, M. Balko, T. Hackl, J. Kyn\v cl, I. Parada, M. Scheucher, P. Valtr, B. Vogtenhuber, A superlinear lower bound on the number of 5-holes, J. Combin. Theory Ser. A 173 (2020), 105236, \doi{10.1016/j.jcta.2020.105236}.
+\bibitem{AHHHV} O. Aichholzer, T. Hackl, C. Huemer, F. Hurtado, B. Vogtenhuber, Large bichromatic point sets admit empty monochromatic 4-gons, SIAM J. Discrete Math. 23 (2010), 2147--2155, \doi{10.1137/090767947}.
+\bibitem{AKP} N. Alon, M. Katchalski, W. R. Pulleyblank, The maximum size of a convex polygon in a restricted set of points in the plane, Discrete Comput. Geom. 4 (1989), 245--251, \doi{10.1007/BF02187725}.
+\bibitem{ABFGV} T. Anti\'c, M. Balko, K. Furukawa, J. Gli\v si\'c, P. Valtr, The Erd\H os--Szekeres theorem for not too restricted point sets, preprint, \href{https://arxiv.org/abs/2612.29202}{arXiv:2612.29202} (2026).
+\bibitem{ASP} O. Astudillo-Marb\'an, O. Sol\'e-Pi, There are many 5-holes, preprint, \href{https://arxiv.org/abs/2603.18484}{arXiv:2603.18484} (2026).
+\bibitem{BSV} M. Balko, M. Scheucher, P. Valtr, Holes and islands in random point sets, Random Structures Algorithms 60 (2022), 308--326, \doi{10.1002/rsa.21037}.
+\bibitem{BSV2} M. Balko, M. Scheucher, P. Valtr, Tight bounds on the expected number of holes in random point sets, Random Structures Algorithms 62 (2023), 29--51, \doi{10.1002/rsa.21088}.
+\bibitem{BF} I. B\'ar\'any, Z. F\"uredi, Empty simplices in Euclidean space, Canad. Math. Bull. 30 (1987), 436--445, \doi{10.4153/CMB-1987-064-1}.
+\bibitem{BK} I. B\'ar\'any, Gy. K\'arolyi, Problems and results around the Erd\H os--Szekeres convex polygon theorem, in: Discrete and Computational Geometry (Tokyo, 2000), Lecture Notes in Comput. Sci. 2098, Springer, Berlin, 2001, 91--105, \doi{10.1007/3-540-47738-1_7}.
+\bibitem{BV} I. B\'ar\'any, P. Valtr, Planar point sets with a small number of empty convex polygons, Studia Sci. Math. Hungar. 41 (2004), 243--266, \doi{10.1556/SScMath.41.2004.2.4}.
+\bibitem{BDJPSSVW} J. Bar\'at, V. Dujmovi\'c, G. Joret, M. S. Payne, L. Scharf, D. Schymura, P. Valtr, D. R. Wood, Empty pentagons in point sets with collinearities, SIAM J. Discrete Math. 29 (2015), 198--209, \doi{10.1137/130950422}.
+\bibitem{BBBD} D. Basu, K. Basu, B. B. Bhattacharya, S. Das, Almost empty monochromatic triangles in planar point sets, Discrete Appl. Math. 210 (2016), 207--213, \doi{10.1016/j.dam.2015.05.033}.
+\bibitem{BDIMPS} B. B. Bhattacharya, S. Das, S. S. Islam, A. Mohapatra, I. Paul, S. Sen, On the number of almost empty monochromatic triangles, preprint, \href{https://arxiv.org/abs/2601.18951}{arXiv:2601.18951} (2026).
+\bibitem{BDIMS1} B. B. Bhattacharya, S. Das, S. S. Islam, A. Mohapatra, S. Sen, Almost empty monochromatic triangles with many colors, preprint, \href{https://arxiv.org/abs/2609.12325}{arXiv:2609.12325} (2026).
+\bibitem{BDIMS2} B. B. Bhattacharya, S. Das, S. S. Islam, A. Mohapatra, S. Sen, Almost empty monochromatic polygons in planar point sets, preprint, \href{https://arxiv.org/abs/2610.23920}{arXiv:2610.23920} (2026).
+\bibitem{BD} B. Bukh, Z. Dong, Convex polytopes in restricted point sets in $\R^d$, Adv. Comb. (2025), Paper No.~1, 27 pp, \doi{10.19086/aic.2025.1}.
+\bibitem{CGSU} J. Cravioto-Lagos, A. C. Gonz\'alez-Mart\'inez, T. Sakai, J. Urrutia, On almost empty monochromatic triangles and convex quadrilaterals in colored point sets, Graphs Combin. 35 (2019), 1475--1493, \doi{10.1007/s00373-019-02081-8}.
+\bibitem{DHKS} O. Devillers, F. Hurtado, Gy. K\'arolyi, C. Seara, Chromatic variants of the Erd\H os--Szekeres theorem on points in convex position, Comput. Geom. 26 (2003), 193--208, \doi{10.1016/S0925-7721(03)00013-0}.
+\bibitem{Dumitrescu} A. Dumitrescu, Planar sets with few empty convex polygons, Studia Sci. Math. Hungar. 36 (2000), 93--109, \doi{10.1556/SScMath.36.2000.1-2.9}.
+\bibitem{DT} A. Dumitrescu, C. D. T\'oth, Finding points in convex position in density-restricted sets, preprint, \href{https://arxiv.org/abs/2205.03437}{arXiv:2205.03437} (2022).
+\bibitem{EVW} H. Edelsbrunner, P. Valtr, E. Welzl, Cutting dense point sets in half, Discrete Comput. Geom. 17 (1997), 243--255, \doi{10.1007/PL00009291}.
+\bibitem{Garcia} A. Garc\'ia, A note on the number of empty triangles, in: Computational Geometry (EGC 2011), Lecture Notes in Comput. Sci. 7579, Springer, Berlin, 2012, 249--257, \doi{10.1007/978-3-642-34191-5_24}.
+\bibitem{Gerken} T. Gerken, Empty convex hexagons in planar point sets, Discrete Comput. Geom. 39 (2008), 239--272, \doi{10.1007/s00454-007-9018-x}.
+\bibitem{Astra} GPT-6.3 Astra, Quadratically many empty monochromatic triangles in two-colored point sets, manuscript with a formal verification in Lean, Lax Lean Archive, lax-331100 (2026), \href{https://laxarchive.org/lax-331100/}{https://laxarchive.org/lax-331100/}.
+\bibitem{GHHH} C. Grima, C. Hernando, C. Huemer, F. Hurtado, On some partitioning problems for two-colored point sets, in: XIII Encuentros de Geometr\'ia Computacional, 2009, 221--228.
+\bibitem{Harborth} H. Harborth, Konvexe F\"unfecke in ebenen Punktmengen, Elem. Math. 33 (1978), 116--118.
+\bibitem{HS} M. J. H. Heule, M. Scheucher, Happy ending: an empty hexagon in every set of 30 points, in: Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2024), Lecture Notes in Comput. Sci. 14570, Springer, Cham, 2024, 61--80, \doi{10.1007/978-3-031-57246-3_5}.
+\bibitem{Horton} J. D. Horton, Sets with no empty convex 7-gons, Canad. Math. Bull. 26 (1983), 482--484, \doi{10.4153/CMB-1983-077-8}.
+\bibitem{KM} M. Katchalski, A. Meir, On empty triangles determined by points in the plane, Acta Math. Hungar. 51 (1988), 323--328, \doi{10.1007/BF01903339}.
+\bibitem{KT} I. Kov\'acs, G. T\'oth, Dense point sets with many halving lines, Discrete Comput. Geom. 64 (2020), 965--984, \doi{10.1007/s00454-019-00080-3}.
+\bibitem{Nicolas} C. M. Nicol\'as, The empty hexagon theorem, Discrete Comput. Geom. 38 (2007), 389--397, \doi{10.1007/s00454-007-1343-6}.
+\bibitem{Nic26} C. M. Nicol\'as, Visibility sets, empty pentagons, and sufficient conditions for hexagons, preprint, \href{https://arxiv.org/abs/2610.23553}{arXiv:2610.23553} (2026).
+\bibitem{PT} J. Pach, G. T\'oth, Monochromatic empty triangles in two-colored point sets, Discrete Appl. Math. 161 (2013), 1259--1261, \doi{10.1016/j.dam.2011.08.026}.
+\bibitem{PRS} R. Pinchasi, R. Radoi\v ci\'c, M. Sharir, On empty convex polygons in a planar point set, J. Combin. Theory Ser. A 113 (2006), 385--419, \doi{10.1016/j.jcta.2005.03.007}.
+\bibitem{SNGCCH} B. Subercaseaux, W. Nawrocki, J. Gallicchio, C. Codel, M. Carneiro, M. J. H. Heule, Formal verification of the empty hexagon number, in: 15th International Conference on Interactive Theorem Proving (ITP 2024), LIPIcs 309, Schloss Dagstuhl, 2024, 35:1--35:19, \doi{10.4230/LIPIcs.ITP.2024.35}.
+\bibitem{Valtr92} P. Valtr, Convex independent sets and 7-holes in restricted planar point sets, Discrete Comput. Geom. 7 (1992), 135--152, \doi{10.1007/BF02187831}.
+\bibitem{Valtr94} P. Valtr, Planar point sets with bounded ratios of distances, Ph.D. thesis, Freie Universit\"at Berlin, 1994.
+\bibitem{Valtr95} P. Valtr, On the minimum number of empty polygons in planar point sets, Studia Sci. Math. Hungar. 30 (1995), 155--163.
+\bibitem{Valtr96} P. Valtr, Lines, line-point incidences and crossing families in dense sets, Combinatorica 16 (1996), 269--294, \doi{10.1007/BF01844852}.
+\bibitem{Valtr12} P. Valtr, On empty pentagons and hexagons in planar point sets, in: Computing: The Australasian Theory Symposium (CATS 2012), CRPIT 128, 2012, 47--48; \href{https://arxiv.org/abs/1111.5656}{arXiv:1111.5656}.
+\bibitem{Upper} S. Wang, Planar point sets with fewer empty convex polygons, companion paper, 2026, \ifx\companionid\empty\url{https://github.com/3dywang123-glitch/math20291223}\else\href{https://arxiv.org/abs/\companionid}{arXiv:\companionid}\fi.
+\end{thebibliography}
+
+\end{document}

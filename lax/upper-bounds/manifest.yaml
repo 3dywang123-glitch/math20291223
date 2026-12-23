@@ -1,0 +1,26 @@
+specVersion: "1"
+id: lax-219221
+leanVersion: "v4.33.0"
+mathlibVersion: "db584cd6d46c92f209a44c0f1c829460d327499d"
+title: "Planar point sets with fewer empty convex polygons"
+authors:
+  - name: "Shadi Wang"
+    github: "3dywang123-glitch"
+paper:
+  folder: paper
+  main: kholes.tex
+bibEntries:
+  - |
+    @article{BaranyValtr2004, author = {I. B{\'a}r{\'a}ny and P. Valtr}, title = {Planar point sets with a small number of empty convex polygons}, journal = {Studia Scientiarum Mathematicarum Hungarica}, volume = {41}, pages = {243--266}, year = {2004}, doi = {10.1556/SScMath.41.2004.2.4}}
+  - |
+    @article{Horton1983, author = {J. D. Horton}, title = {Sets with no empty convex 7-gons}, journal = {Canadian Mathematical Bulletin}, volume = {26}, pages = {482--484}, year = {1983}, doi = {10.4153/CMB-1983-077-8}}
+  - |
+    @article{BaranyFuredi1987, author = {I. B{\'a}r{\'a}ny and Z. F{\"u}redi}, title = {Empty simplices in {E}uclidean space}, journal = {Canadian Mathematical Bulletin}, volume = {30}, pages = {436--445}, year = {1987}, doi = {10.4153/CMB-1987-064-1}}
+  - |
+    @article{Valtr1995, author = {P. Valtr}, title = {On the minimum number of empty polygons in planar point sets}, journal = {Studia Scientiarum Mathematicarum Hungarica}, volume = {30}, pages = {155--163}, year = {1995}}
+  - |
+    @article{Dumitrescu2000, author = {A. Dumitrescu}, title = {Planar sets with few empty convex polygons}, journal = {Studia Scientiarum Mathematicarum Hungarica}, volume = {36}, pages = {93--109}, year = {2000}, doi = {10.1556/SScMath.36.2000.1-2.9}}
+  - |
+    @article{Valtr1992, author = {P. Valtr}, title = {Convex independent sets and 7-holes in restricted planar point sets}, journal = {Discrete \& Computational Geometry}, volume = {7}, pages = {135--152}, year = {1992}, doi = {10.1007/BF02187831}}
+  - |
+    @article{Rabinowitz1989, author = {S. Rabinowitz}, title = {A census of convex lattice polygons with at most one interior lattice point}, journal = {Ars Combinatoria}, volume = {28}, pages = {83--96}, year = {1989}}

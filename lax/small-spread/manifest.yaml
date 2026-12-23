@@ -1,0 +1,26 @@
+specVersion: "1"
+id: lax-363997
+leanVersion: "v4.33.0"
+mathlibVersion: "db584cd6d46c92f209a44c0f1c829460d327499d"
+title: "Many empty pentagons and hexagons in point sets of small spread"
+authors:
+  - name: "Shadi Wang"
+    github: "3dywang123-glitch"
+paper:
+  folder: paper
+  main: spread.tex
+bibEntries:
+  - |
+    @article{Harborth1978, author = {H. Harborth}, title = {Konvexe F{\"u}nfecke in ebenen Punktmengen}, journal = {Elemente der Mathematik}, volume = {33}, pages = {116--118}, year = {1978}}
+  - |
+    @incollection{HeuleScheucher2024, author = {M. J. H. Heule and M. Scheucher}, title = {Happy Ending: An Empty Hexagon in Every Set of 30 Points}, booktitle = {Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2024)}, series = {Lecture Notes in Computer Science}, volume = {14570}, pages = {61--80}, publisher = {Springer}, year = {2024}, doi = {10.1007/978-3-031-57246-3_5}}
+  - |
+    @incollection{Garcia2012, author = {A. Garc{\'\i}a}, title = {A note on the number of empty triangles}, booktitle = {Computational Geometry (EGC 2011)}, series = {Lecture Notes in Computer Science}, volume = {7579}, pages = {249--257}, publisher = {Springer}, year = {2012}, doi = {10.1007/978-3-642-34191-5_24}}
+  - |
+    @article{BasuBasuBhattacharyaDas2016, author = {D. Basu and K. Basu and B. B. Bhattacharya and S. Das}, title = {Almost empty monochromatic triangles in planar point sets}, journal = {Discrete Applied Mathematics}, volume = {210}, pages = {207--213}, year = {2016}, doi = {10.1016/j.dam.2015.05.033}}
+  - |
+    @article{CraviotoLagos2019, author = {J. Cravioto-Lagos and A. C. Gonz{\'a}lez-Mart{\'\i}nez and T. Sakai and J. Urrutia}, title = {On almost empty monochromatic triangles and convex quadrilaterals in colored point sets}, journal = {Graphs and Combinatorics}, volume = {35}, pages = {1475--1493}, year = {2019}, doi = {10.1007/s00373-019-02081-8}}
+  - |
+    @article{Valtr1992, author = {P. Valtr}, title = {Convex independent sets and 7-holes in restricted planar point sets}, journal = {Discrete \& Computational Geometry}, volume = {7}, pages = {135--152}, year = {1992}, doi = {10.1007/BF02187831}}
+  - |
+    @article{AichholzerEtAl2020, author = {O. Aichholzer and M. Balko and T. Hackl and J. Kyn{\v c}l and I. Parada and M. Scheucher and P. Valtr and B. Vogtenhuber}, title = {A superlinear lower bound on the number of 5-holes}, journal = {Journal of Combinatorial Theory, Series A}, volume = {173}, pages = {105236}, year = {2020}, doi = {10.1016/j.jcta.2020.105236}}

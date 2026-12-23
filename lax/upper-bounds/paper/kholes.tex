@@ -1,0 +1,934 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,tikz,microtype}
+\usepackage[colorlinks,allcolors=blue!45!black]{hyperref}
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\U}{\mathcal U}
+\newcommand{\Lo}{\mathcal L}
+\newcommand{\SL}{\mathrm{SL}_2}
+\newcommand{\Exp}{\mathbf E}
+\newcommand{\Prob}{\mathbf P}
+\newcommand{\Ff}{F}
+\newcommand{\Fp}{F'}
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+
+\setlist[enumerate,1]{label=\textup{(\alph*)}}
+
+\newcommand*{\authorname}{Shadi Wang}
+\newcommand*{\authoraddress}{}
+\newcommand*{\authoremail}{}
+\newcommand*{\authorcheck}{The author has not checked the proofs, and they have not been reviewed by any other person. All checks described above were carried out by language models and by the programs which they wrote.}
+\newcommand*{\authorthanks}{}
+\newcommand*{\arxivid}{}
+\newcommand*{\companionid}{}
+\begin{document}
+
+\title[Fewer empty convex polygons]{Planar point sets with fewer empty convex polygons}
+\ifx\authorname\empty\else\expandafter\author\expandafter{\authorname}\fi
+\ifx\authoraddress\empty\else\address{\authoraddress}\fi
+\ifx\authoremail\empty\else\email{\authoremail}\fi
+\date{December 2026}
+\subjclass[2020]{Primary 52C10; Secondary 52C05, 11P21}
+\keywords{empty convex polygon, $k$-hole, Horton set, integer lattice}
+
+\begin{abstract}
+A $k$-hole of a finite planar point set $P$ in general position is a set of $k$ points of $P$ in convex position whose
+convex hull contains no other point of $P$. Let $h_k(n)$ be the minimum number of $k$-holes in a set of $n$ points.
+In 2004 B\'ar\'any and Valtr proved that, up to an additive $o(n^2)$,
+$h_3(n)\le 1.6196\,n^2$, $h_4(n)\le 1.9397\,n^2$, $h_5(n)\le 1.0207\,n^2$ and $h_6(n)\le 0.2006\,n^2$,
+and suggested that their construction might be best possible up to the error term.
+We improve the four constants to $1.6015$, $1.8923$, $0.9801$ and $0.1894$. All four bounds are attained by one explicit
+family of point sets without $7$-holes. Like its predecessors it is a perturbation of the square grid, but the binary
+levels of the Horton-type perturbation are merged in pairs. We determine the asymptotic number of $k$-holes of
+these sets exactly. We also show that every sufficiently small perturbation of the square grid has at least
+$1.43\,n^2-o(n^2)$ empty triangles and a quadratic number of empty pentagons and hexagons.
+The four upper bounds have been verified in the proof assistant Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+% lax begin Lax219221.PointSets
+Let $P$ be a finite set of points in general position in the plane, that is, no three points of $P$ lie on a line.
+A \emph{$k$-hole} of $P$ (an \emph{empty convex $k$-gon}) is a set of $k$ points of $P$ in convex position whose convex hull
+contains no other point of $P$.
+% lax end
+% lax begin Lax219221.HoleNumbers
+We write $X_k(P)$ for the number of $k$-holes of $P$, and
+\[ h_k(n)=\min\{X_k(P):\ |P|=n\}. \]
+% lax end
+Horton \cite{Horton} constructed arbitrarily large sets without $7$-holes, so $h_k(n)=0$ for $k\ge7$, whereas every
+sufficiently large set has a $6$-hole \cite{Gerken,Nicolas}. For $3\le k\le6$ the functions $h_k(n)$ grow at most
+quadratically. B\'ar\'any and F\"uredi \cite{BF} proved $h_3(n)\ge n^2-O(n\log n)$, and $h_4(n)\ge\frac12n^2-O(n)$ is due to
+B\'ar\'any (see \cite{Valtr95}) and to Dumitrescu \cite{Dumitrescu}. The terms of lower order were improved in \cite{Garcia,AFHHPV,ABHKPSVV}, and the best known bounds
+are $h_3(n)\ge n^2+\Omega(n\log^{2/3}n)$ and $h_4(n)\ge\frac12n^2+\Omega(n\log^{3/4}n)$ \cite{ABHKPSVV}.
+It is a well-known open problem \cite{BK} whether $h_3(n)\ge(1+\eps)n^2$ for some $\eps>0$ and all large $n$.
+For $h_5$ the best lower bound is $\Omega(n^{20/11})$ \cite{ASP}, which improves the first superlinear bound of
+\cite{ABHKPSVV}. For $h_6$ no superlinear lower bound is known.
+
+Quadratic upper bounds with smaller and smaller constants were given in \cite{KM,BF,Valtr95,Dumitrescu}, and finally by
+B\'ar\'any and Valtr \cite{BV}, who proved in 2004 that
+\begin{equation}\label{eq:BV}
+h_3(n)\le1.6196n^2,\quad h_4(n)\le1.9397n^2,\quad h_5(n)\le1.0207n^2,\quad h_6(n)\le0.2006n^2
+\end{equation}
+up to an additive $o(n^2)$. These have remained the best known upper bounds, see \cite{ASP}. About their construction B\'ar\'any and Valtr wrote
+that it ``is, perhaps, the best possible up to the additive $o(n^2)$-factor''. We show that this is not the case.
+
+\begin{theorem}\label{thm:main}
+% lax begin Lax219221.ExplicitSets
+There are constants
+\[ c_3=1.601446\ldots,\qquad c_4=1.892209\ldots,\qquad c_5=0.980079\ldots,\qquad c_6=0.189316\ldots \]
+and, for every $m\ge1$, an explicit set $P_m$ of $m^2$ points in general position such that
+$X_k(P_m)=c_k\,m^4+o(m^4)$ for $k=3,4,5,6$ and $X_k(P_m)=0$ for all $k\ge7$.
+% lax end
+% lax begin Lax219221.HoleNumberBounds
+Consequently, for all sufficiently large $n$,
+\[ h_3(n)\le1.6015\,n^2,\qquad h_4(n)\le1.8923\,n^2,\qquad h_5(n)\le0.9801\,n^2,\qquad h_6(n)\le0.1894\,n^2 . \]
+% lax end
+\end{theorem}
+
+The last statement follows from the first one, 
+% lax begin Lax219221.RemovingPoints
+since $h_k(n)\le h_k(n+1)$: removing a vertex of the convex hull
+of a set creates no new hole.
+% lax end
+% lax begin Lax219221.Constants
+The constants are explicit. Put $p=3/\pi^2$ and
+\[ \beta=\sum_{\substack{z\ge3\\ z\text{ odd}}}\frac1{z^2\,2^{\lfloor\log_2z\rfloor}}=0.0758287\ldots,\qquad
+   \gamma=\sum_{\substack{z\ge3\\ z\text{ odd}}}\frac1{z^2\,4^{\lfloor\log_2z\rfloor}}=0.0321068\ldots . \]
+Then
+\begin{align}
+c_3&=\frac53+\frac{2+\sqrt3}{27}-p\Bigl(\frac{259}{648}+\frac{32}9\beta\Bigr), &
+c_4&=2c_3+c_6-\frac32,\label{eq:c3}\\
+c_6&=\frac14+\frac{2+\sqrt3}{54}-p\Bigl(\frac{260869}{793800}+\frac{32}9\beta-\frac{16}3\gamma\Bigr), &
+c_5&=c_3+2c_6-1.\label{eq:c6}
+\end{align}
+% lax end
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+ & triangles & quadrilaterals & pentagons & hexagons\\ \midrule
+B\'ar\'any--Valtr \cite{BV} & 1.619546 & 1.939638 & 1.020636 & 0.200545\\
+Theorem~\ref{thm:main} & 1.601446 & 1.892210 & 0.980080 & 0.189317\\
+decrease & 1.1\% & 2.4\% & 4.0\% & 5.6\%\\ \bottomrule
+\end{tabular}
+\medskip
+\caption{Constants in the upper bounds $h_k(n)\le c_kn^2+o(n^2)$. (The first row contains more digits of the constants in \cite[Theorem~1]{BV}.)}\label{tab:constants}
+\end{table}
+
+\subsection*{The idea}
+As in all constructions since \cite{Valtr95}, $P_m$ is obtained from the $m\times m$ grid by a tiny perturbation.
+A hole of a perturbed grid has its vertices on one, two or three consecutive parallel lattice lines
+(Lemma~\ref{lem:types} below), so what matters is the perturbation along the lattice lines. In \cite{BV} the points of
+every lattice line form a Horton set: they split into two classes modulo~2, one far above the other, each of the two classes splits
+again into two classes modulo~4, whose distance is of a smaller order of magnitude, and so on.
+We merge the levels in pairs: the points of a line split into the four classes modulo~4, which are placed at
+the four \emph{equally spaced} heights $3,1,-1,-3$, and only then the next, much smaller scale begins. It turns out that this
+does not change at all which polygons with vertices on two or three lattice lines are empty. But it destroys many of the holes
+whose vertices lie on a single lattice line, because points at height $1$ now block triangles whose apex is at height $3$;
+see Figure~\ref{fig:idea}. For these one-line polygons we obtain exact formulas (Propositions
+\ref{prop:oddH}--\ref{prop:powers}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.72cm,y=0.95cm]
+% Horton
+\begin{scope}
+\foreach \z/\h in {1/1.24,3/0.84,5/1.16,7/0.76}
+  \fill[blue!60!black,opacity=0.10] (0,-0.76)--(\z,\h)--(8,-0.76)--cycle;
+\foreach \z/\h in {1/1.24,3/0.84,5/1.16,7/0.76}
+  \draw[blue!50!black,thin] (0,-0.76)--(\z,\h)--(8,-0.76);
+\draw[thick] (0,-0.76)--(8,-0.76);
+\foreach \x/\h in {0/-0.76,1/1.24,2/-1.16,3/0.84,4/-0.84,5/1.16,6/-1.24,7/0.76,8/-0.76} \fill (\x,\h) circle (1.7pt);
+\node at (4,-1.95) {\small Horton: 4 empty triangles above the base};
+\end{scope}
+% merged
+\begin{scope}[xshift=7.6cm]
+\foreach \z/\h in {3/0.46,7/0.40}
+  \fill[blue!60!black,opacity=0.13] (0,-0.38)--(\z,\h)--(8,-0.40)--cycle;
+\foreach \z/\h in {3/0.46,7/0.40} \draw[blue!50!black,thin] (0,-0.38)--(\z,\h)--(8,-0.40);
+\foreach \z/\h in {1/1.32,5/1.25} \draw[red!70!black,dashed,thin] (0,-0.38)--(\z,\h)--(8,-0.40);
+\draw[thick] (0,-0.38)--(8,-0.40);
+\foreach \x/\h in {0/-0.38,1/1.32,2/-1.24,3/0.46,4/-0.47,5/1.25,6/-1.33,7/0.40,8/-0.40} \fill (\x,\h) circle (1.7pt);
+\node at (4,-1.95) {\small merged levels: only 2 of them are empty};
+\end{scope}
+\end{tikzpicture}
+\caption{Nine consecutive points of a lattice line (vertical scale exaggerated). When two levels are merged, the points
+at height $3$ no longer span empty triangles with the base.}\label{fig:idea}
+\end{figure}
+
+How far can this approach be pushed? 
+% lax begin Lax219221.GridLowerBounds
+We say that $Q$ is a \emph{small perturbation} of the grid if $Q$ is in general position
+and is obtained from $\{0,\dots,m-1\}^2$ by moving every point by less than $1/(10m)$. Then all non-collinear triples of grid points
+keep their orientation.
+
+\begin{theorem}\label{thm:lower}
+Every small perturbation $Q$ of the $m\times m$ grid satisfies
+\[ X_3(Q)\ge(1.43-o(1))\,m^4,\qquad X_5(Q)\ge(0.43-o(1))\,m^4,\qquad X_6(Q)\ge(2\cdot10^{-5}-o(1))\,m^4 . \]
+\end{theorem}
+% lax end
+
+Thus the best constant for $h_3$ that can be obtained from perturbed square grids lies between $1.43$ and $1.6015$, and such sets cannot
+be used to show that one of the functions $h_3,\dots,h_6$ is subquadratic.
+More generally, every set of $n$ points in general position in which the ratio of the largest
+to the smallest distance is $O(\sqrt n)$ has a quadratic number of $5$-holes and of $6$-holes; this is shown, with much smaller constants, in the companion paper \cite{Companion}.
+The proof of Theorem~\ref{thm:lower} is computer-assisted; the proof of Theorem~\ref{thm:main} is not.
+
+\subsection*{Methodology}
+We describe how the results were obtained and how they were checked.
+
+\smallskip\noindent\emph{Use of AI.} This paper was produced in December 2026 with extensive use of artificial intelligence. The author initiated the project and set its goals. The choice of the
+problem, the construction, the theorems and their proofs, the survey of the literature, the text, the figure, all computer programs and the formal proofs were generated by large language models.
+The models also checked the proofs line by line and compared the quoted results with the sources as far as these were accessible.
+
+\smallskip\noindent\emph{Computer-assisted part.} The proof of Theorem~\ref{thm:lower} relies on three computations: the enumeration of all signotopes on at most $9$ elements, a dynamic programme over sequences of signotopes,
+and the evaluation of an integral. The first two were carried out twice, by programs which share no code and which generate the signotopes in different ways, namely by adding one element at a time and as commutation classes of
+reduced words. All results of the two programs agree. The integral was evaluated in exact rational arithmetic, and a second program, written from the text of this paper, confirmed the result by numerical integration.
+
+\smallskip\noindent\emph{Numerical tests.} The statements in the proof of Theorem~\ref{thm:main} were also tested by computer. For small $m$ the holes of $P_m$ were listed, starting from the definition of $P_m$ with exact integer coordinates.
+The formulas in Section~\ref{sec:one} were compared with brute force computations, the constants were evaluated in two ways, and holes were counted for $m\le512$; see Section~\ref{sec:remarks}.
+The programs and the computed tables are available at
+\url{https://github.com/3dywang123-glitch/math20291223}\ifx\arxivid\empty\else\ and as ancillary files of the arXiv version of this paper (\href{https://arxiv.org/abs/\arxivid}{arXiv:\arxivid})\fi.
+
+\smallskip\noindent\emph{Formal verification.} The four upper bounds of Theorem~\ref{thm:main} have been verified completely in the proof assistant Lean~4 with the library Mathlib. The formal theorem says the following.
+% lax begin Lax219221.FewHoles
+For every $\eps>0$ and all sufficiently large $n$ there is a set $P$ of $n$ points in general position with $X_k(P)\le(c_k+\eps)n^2$ for $k=3,4,5,6$ at the same time and with $X_k(P)=0$ for all $k\ge7$, where $c_3,\dots,c_6$ are the numbers in \eqref{eq:c3} and \eqref{eq:c6},
+and $c_3<1.6015$, $c_4<1.8923$, $c_5<0.9801$, $c_6<0.1894$.
+% lax end
+It depends on no assumptions except for the standard axioms of Lean. The formal proof follows the proof given below, with one simplification: 
+% lax begin Lax219221.GridCount
+it uses perturbations of grids with $K$ columns and $L$ rows, where $K$ is fixed and $L\to\infty$, and a signature
+which is found by averaging.
+% lax end
+Therefore it does not need the equidistribution statement in Lemma~\ref{lem:equi}. The asymptotic formula for the explicit sets $P_m$ and Theorem~\ref{thm:lower} have not been formalized.
+The formal proofs were checked by the kernel of Lean and by a second, independent proof checker. The Lean files are available at the same place as the programs. They are also contained in the entry lax-219221 of the Lax Lean Archive.
+This entry contains one more result, which is quoted in \cite{Companion}:
+% lax begin Lax219221.DenseSets
+for every $\alpha>(2\sqrt3/\pi)^{1/2}$ and all sufficiently large $n$ there is a set of $n$ points in general position for which the ratio of the largest to the smallest distance is at most $\alpha\sqrt n$ and which has only $O(n^2)$ $k$-holes for every $k$.
+% lax end
+
+\smallskip\noindent\emph{Verification by the author.} \ifx\authorcheck\empty\textcolor{red}{[To be completed by the author.]}\else\authorcheck\fi
+
+\section{The construction}\label{sec:construction}
+
+Let $\Lambda_m=\{0,1,\dots,m-1\}^2$, and let $v_2(a)$ denote the exponent of $2$ in the integer $a\ne0$.
+
+% lax begin Lax219221.Signatures
+A \emph{signature} is a sequence $\tau=(\tau_0,\tau_1,\dots)$ of functions $\tau_l\colon\Z\to\{-1,1\}$ with
+\begin{equation}\label{eq:anti}
+\tau_l(i+2^l)=-\tau_l(i)\qquad(i\in\Z,\ l\ge0).
+\end{equation}
+Thus $\tau_l$ has period $2^{l+1}$ and can be prescribed arbitrarily on $\{0,\dots,2^l-1\}$; the simplest example is
+$\tau_l(i)=(-1)^{b_l(i)}$ where $b_l(i)$ is the $l$-th binary digit of $i$. By induction on $R$,
+\begin{equation}\label{eq:bijection}
+i\mapsto(\tau_0(i),\dots,\tau_{R-1}(i))\quad\text{induces a bijection } \Z/2^R\to\{-1,1\}^R .
+\end{equation}
+Let $x\in\Z$, $a\ge1$ and $r=v_2(a)$. By \eqref{eq:anti}, $\tau_l(x+ia)$ does not depend on $i$ if $l<r$, and
+\begin{equation}\label{eq:restrict}
+\tau^{x,a}=(\tau^{x,a}_0,\tau^{x,a}_1,\dots),\qquad \tau^{x,a}_l(i)=\tau_{r+l}(x+ia),
+\end{equation}
+is again a signature.
+
+For a signature $\tau$ and a small number $\delta>0$ we consider the functions
+\begin{equation}\label{eq:types}
+\Ff_\tau=\sum_{j\ge0}\delta^j(2\tau_{2j}+\tau_{2j+1}),\qquad
+\Fp_\tau=\tau_0+\sum_{j\ge1}\delta^j(2\tau_{2j-1}+\tau_{2j}),\qquad
+H_\tau=\sum_{l\ge0}\delta^l\tau_l .
+\end{equation}
+The graph of $H_\tau$ is a Horton set, in which every binary level lives on its own scale. In $\Ff_\tau$ the levels are
+merged in pairs $(0,1),(2,3),\dots$, and in $\Fp_\tau$ level $0$ stays alone and the pairs are $(1,2),(3,4),\dots$.
+% lax end
+
+% lax begin Lax219221.PerturbedGrid
+Fix any signature $\tau$. The set $P_m$ consists of the points
+\[ \bigl(x+\eps'\Ff_\tau(y),\ y+\eps\Ff_\tau(x)\bigr),\qquad (x,y)\in\Lambda_m, \]
+where $\delta$ is sufficiently small in terms of $m$, then $\eps>0$ is sufficiently small in terms of $m$ and $\delta$, and finally
+$\eps'>0$ is sufficiently small in terms of $m,\delta,\eps$. The orientations of the triples of points of $P_m$ do not depend on the choice of these numbers, as long as
+they are small enough. We usually denote a point of $P_m$ by the corresponding lattice point.
+Three non-collinear lattice points keep their orientation. If $v=(a,b)$ is a primitive vector with $a\ge1$ and
+$P=(x,y)$, then the points $P+iv\in\Lambda_m$ have the same orientations in $P_m$ as the points
+\begin{equation}\label{eq:line}
+\bigl(i,\ \Ff_\tau(x+ia)\bigr)
+\end{equation}
+of the plane, because their displacement is vertical up to a negligible term.
+% lax end
+% lax begin Lax219221.Restriction
+By \eqref{eq:restrict} and \eqref{eq:types},
+\begin{equation}\label{eq:parity}
+\Ff_\tau(x+ia)=A+B f(i),\qquad f=\begin{cases}\Ff_{\tau^{x,a}}&\text{if } v_2(a)\text{ is even},\\
+\Fp_{\tau^{x,a}}&\text{if } v_2(a)\text{ is odd,}\end{cases}
+\end{equation}
+where $A\in\R$ and $B>0$ do not depend on $i$. So every non-vertical lattice line carries a piece of the graph of a function of type
+$\Ff$ or $\Fp$, up to an affine map which preserves the vertical direction and its orientation.
+% lax end
+On a vertical line the same holds with the roles
+of the coordinates exchanged. Lemma~\ref{lem:position} below shows that $P_m$ is in general position.
+
+\section{Open pairs}\label{sec:open}
+
+In this section $f$ is one of the functions $\Ff_\tau,\Fp_\tau,H_\tau$. We only consider arguments in a fixed finite interval and assume that
+$\delta$ is sufficiently small for this interval. For $i<k<j$ we say that $k$ lies \emph{above} (\emph{below}) the pair $ij$ if the point $(k,f(k))$ lies
+above (below) the segment from $(i,f(i))$ to $(j,f(j))$.
+
+Let $g$ be the leading term of $f$, that is, $g=2\tau_0+\tau_1$ if $f=\Ff_\tau$, and $g=\tau_0$ otherwise. In the first case $g$ has period $4$,
+it induces a bijection $\Z/4\to\{-3,-1,1,3\}$, it has the same sign as $\tau_0$, and
+\begin{equation}\label{eq:gplus2}
+g(i)+g(i+2)=4\tau_0(i).
+\end{equation}
+We call the parity class on which $\tau_0=1$ \emph{high}, and the one on which $\tau_0=-1$ \emph{low}.
+For $c\in\Z$ we have, by \eqref{eq:restrict} and \eqref{eq:types}, with $A$ and $B>0$ independent of $i$,
+\begin{equation}\label{eq:halves}
+f(c+2i)=A+Bf^*(i),\qquad f^*=\Fp_{\tau^{c,2}},\ \Ff_{\tau^{c,2}},\ H_{\tau^{c,2}}\ \text{ for } f=\Ff_\tau,\Fp_\tau,H_\tau,\text{ respectively.}
+\end{equation}
+Thus the restriction of $f$ to a parity class is, as far as the relations ``above'' and ``below'' are concerned, a function of the same family,
+and we can argue by induction. In the same way the restriction of $\Ff_\tau$ to a class modulo $4$ is of type $\Ff$.
+
+% lax begin Lax219221.Position
+\begin{lemma}\label{lem:position}
+Let $i<k<j$, not all congruent modulo $4$ if $f=\Ff_\tau$, and not all congruent modulo $2$ otherwise. Then the points
+$(i,g(i)),(k,g(k)),(j,g(j))$ are not collinear. Hence $k$ lies above $ij$ if and only if this is true for the leading terms. In particular,
+the points $(i,f(i))$ are in general position.
+\end{lemma}
+% lax end
+\begin{proof}
+% lax begin Lax219221Proofs.leading_ne_zero_proof
+If two of the three values of $g$ are equal and the third is different, the points are not collinear. This settles the case $g=\tau_0$, and
+the case $f=\Ff_\tau$ if two of the numbers are congruent modulo $4$. In the remaining case two of them, say $r$ and $s$, have the same parity and
+$r\not\equiv s\pmod4$, and the third one, $z$, has the other parity. By symmetry let $\tau_0(r)=-1$, $g(r)=-1$, $g(s)=-3$, so
+$g(z)\in\{1,3\}$. If the points were collinear, then $z-r=-\frac{g(z)+1}2(s-r)$ would be an integer multiple of the even number $s-r$, but $z-r$ is odd.
+% lax end
+% lax begin Lax219221Proofs.above_or_below_proof
+The last assertion follows by applying the first one to the restrictions of $f$ to residue classes.
+% lax end
+\end{proof}
+
+% lax begin Lax219221.OpenPairs
+We call a pair $i<j$ \emph{open down} if every $k$ with $i<k<j$ lies above $ij$, and \emph{open up} if every such $k$ lies below $ij$.
+Put $K_0=\Z$ and, for $e\ge1$,
+\[ K_e=\{i\in\Z:\ \tau_0(i)=\tau_1(i)=\dots=\tau_{e-1}(i)=-1\}. \]
+By \eqref{eq:bijection} this is a residue class modulo $2^e$. If $c\in K_1$, then $c+2i\in K_e$ if and only if $i$ belongs to the class $K_{e-1}$ of $\tau^{c,2}$.
+
+\begin{lemma}\label{lem:open}
+\begin{enumerate}
+\item The pair $i<j$ is open down if and only if $j-i=2^e$ for some $e\ge0$ and $i\in K_e$.
+\item Let $ij$ and $jk$ be open down, $j-i=2^e$ and $k-j=2^{e'}$. Then $j$ lies above $ik$ if and only if $e=e'$ and $j\notin K_{e+1}$.
+\end{enumerate}
+\end{lemma}
+% lax end
+\begin{proof}
+% lax begin Lax219221Proofs.openDown_iff_proof
+(a) We use induction on $j-i$. The case $j-i=1$ is clear, so let $j-i\ge2$. If $i$ and $j$ are both high, then $i+1$ is low and lies below $ij$, and $i\notin K_e$ for $e\ge1$.
+If $i$ and $j$ are both low, then the high numbers between them lie above $ij$. So $ij$ is open down if and only if it is open down for the
+restriction of $f$ to the low class, and the claim follows by induction.
+Finally, let $i$ and $j$ have different parity, so $j-i\ge3$ is odd. We have to show that $ij$ is not open down. By reflection $i\mapsto-i$ we may assume that $i$ is low and $j$ is high.
+If $g=\tau_0$, then $i+2$ lies below $ij$, since $g(i+2)=g(i)<g(j)$. If $f=\Ff_\tau$ and $j-i\ge5$, then
+$i+4$ lies below $ij$ for the same reason. If $f=\Ff_\tau$ and $j-i=3$, then $g(i+2)=-4-g(i)$ is smaller than $\frac13(g(i)+2g(j))$, the height of the segment at $i+2$, because
+$4g(i)+2g(j)\ge-12+2>-12$. So $i+2$ lies below $ij$.
+% lax end
+% lax begin Lax219221Proofs.above_iff_of_open_proof
+(b) If $e,e'\ge1$, then $i,j,k$ are low and we can pass to the restriction of $f$ to the low class. So let one of $e,e'$ be $0$; by reflection let $e=0$.
+If $e'=0$, then $i=j-1$ and $k=j+1$. In leading terms, the midpoint of the segment $ik$ has the height $2\tau_0(i)$ by \eqref{eq:gplus2} if $f=\Ff_\tau$, and $\tau_0(i)$ otherwise.
+Its sign is opposite to that of $g(j)$. So $j$ lies above $ik$ if and only if $\tau_0(j)=1$, that is, $j\notin K_1$. If $e'\ge1$, then $j$ and $k$ are low and $i=j-1$ is high. If $g(j)=g(k)$, then $j$ lies below $ik$.
+Otherwise $f=\Ff_\tau$, $e'=1$, $g(k)=-4-g(j)$, and the height of the segment $ik$ at $j$ is $\frac13(2g(i)-4-g(j))$, which is larger than $g(j)$ because $2g(i)-4\ge-2>4g(j)$. So $j$ lies below $ik$.
+% lax end
+\end{proof}
+
+Everything remains true if ``up'' and ``down'', ``above'' and ``below'' are exchanged and $\tau$ is replaced by $-\tau$, because this replaces $f$ by $-f$.
+We write $K_e^+$ for the class $\{\tau_0=\dots=\tau_{e-1}=1\}$.
+
+% lax begin Lax219221.Caps
+An \emph{open-down cap} is a sequence $i_1<\dots<i_r$, $r\ge1$, such that all pairs $i_\nu i_{\nu+1}$ are open down and each $i_\nu$ with $1<\nu<r$ lies
+above $i_{\nu-1}i_{\nu+1}$; its \emph{span} is $i_r-i_1$. \emph{Open-up cups} are defined symmetrically.
+
+\begin{corollary}\label{cor:chains}
+The open-down caps with two elements are the pairs $(i,i+2^e)$, $e\ge0$, $i\in K_e$. Those with three elements are the triples
+$(i,i+2^{e-1},i+2^e)$, $e\ge1$, $i\in K_e$. There are no open-down caps with more than three elements. An interval of $2^\mu$ consecutive integers
+contains exactly $2^{\mu+1}-\mu-2$ caps with two elements and $2^\mu-\mu-1$ caps with three elements.
+\end{corollary}
+% lax end
+\begin{proof}
+% lax begin Lax219221Proofs.cap_three_proof
+In a cap $i_1,i_2,i_3$ both pairs have the same length $2^{e-1}$ with $i_1,i_2\in K_{e-1}$, $i_2\notin K_e$. By \eqref{eq:anti} this means that $i_1\in K_e$.
+% lax end
+% lax begin Lax219221Proofs.no_four_proof
+If there were a fourth element $i_4$, then
+also $i_3\notin K_e$ and $i_3-i_2=2^{e-1}$, which contradicts $\tau_{e-1}(i_3)=-\tau_{e-1}(i_2)$.
+% lax end
+% lax begin Lax219221Proofs.card_caps_two_proof
+An interval of length $2^\mu$ contains $2^{\mu-e}$ elements of $K_e$ for $e\le\mu$ and hence $2^{\mu-e}-1$ pairs $(i,i+2^e)$ with $i\in K_e$. The numbers in the statement are
+$\sum_{e=0}^{\mu}(2^{\mu-e}-1)$ and $\sum_{e=1}^{\mu}(2^{\mu-e}-1)$.
+% lax end
+\end{proof}
+
+The important point is that Lemma~\ref{lem:open} and Corollary~\ref{cor:chains} are \emph{the same} for the three types of functions.
+
+\section{Holes and lattice lines}\label{sec:types}
+
+% lax begin Lax219221.LatticePolygons
+\begin{lemma}[see \cite{Valtr92,Rabinowitz}]\label{lem:types}
+Let $S\subset\Z^2$ be a finite set such that no lattice point lies in the interior of $\conv S$. Then $S$ lies on a line, or on two parallel lattice lines with no lattice
+point strictly between them, or $\conv S$ is a triangle whose sides contain exactly one lattice point each in their relative interiors, and $S$ is contained in its boundary.
+\end{lemma}
+% lax end
+% lax begin Lax219221Proofs.twoLines_or_threeLines_proof
+\begin{proof}
+For convenience we give a short proof. Let $\conv S$ be a polygon. First suppose that no side of $\conv S$ contains a lattice point in its relative interior, so the vertices are the only lattice points in $\conv S$. The midpoint of two vertices that are congruent modulo $2$ would be
+another one. So there are at most four vertices. If there are three, then $\conv S$ is a triangle of area $\frac12$. If there are four, then any three of them span a triangle of area $\frac12$, so $\conv S$ is a parallelogram of area $1$. In both cases $S$ lies on two parallel lattice lines as in the lemma.
+
+Now suppose that some side contains further lattice points. We may choose the coordinates in such a way that this side is the segment from $(0,0)$ to $(s,0)$, $s\ge2$, and $\conv S$ lies in the half-plane $y\ge0$. Let $(x,h)$ be a vertex with the largest second coordinate. If $h=1$, we are done.
+Let $h\ge2$. The line $y=1$ intersects the triangle with the vertices $(0,0),(s,0),(x,h)$ in a segment of length $s(1-\frac1h)\ge1$. On the other hand, the intersection of this line with $\conv S$ has length at most $1$, because its relative interior lies in the interior of $\conv S$ and contains no lattice point.
+So $s=h=2$, both intersections are the segment from $(\frac x2,1)$ to $(\frac x2+1,1)$, and $x$ is even. Its endpoints, which are the midpoints of the segments from $(0,0)$ and from $(2,0)$ to $(x,2)$, lie on the boundary of $\conv S$. Hence these two segments belong to the boundary of $\conv S$, that is,
+$\conv S$ is the triangle with the vertices $(0,0),(2,0),(x,2)$. Since $x$ is even, the midpoints of its sides are lattice points, and there are no other lattice points in the relative interiors of the sides.
+\end{proof}
+% lax end
+
+Let $S$ be a hole of $P_m$ (or of any small perturbation of the grid). Since non-collinear triples keep their orientation, no lattice point lies in the interior of $\conv S$, where we regard $S$ as a set of lattice points.
+Therefore $P_m$ has three kinds of holes, which we call \emph{one-line}, \emph{two-line} and \emph{three-line} holes. We describe the holes for which the lines are not vertical; the others
+will be negligible.
+
+\subsection*{One-line holes} Let the vertices of the hole be among the points $P+iv$, $v=(a,b)$ primitive, $a\ge1$, the first being $P$ and the last being $P+tv$. By \eqref{eq:parity} we have to look at
+a function $f$ of type $\Ff$ or $\Fp$ on $\{0,\dots,t\}$. 
+% lax begin Lax219221.OneLineHoles
+An \emph{upper chain} (over $0t$) is a sequence $0=k_0<k_1<\dots<k_{j+1}=t$ with $j\ge0$ such that either $j=0$, or
+\begin{itemize}[leftmargin=2em]
+\item $k_1,\dots,k_j$ lie above $0t$, each $k_\nu$ with $1\le\nu\le j$ lies above $k_{\nu-1}k_{\nu+1}$, and
+\item no $k$ that lies above $0t$ lies below one of the pairs $k_\nu k_{\nu+1}$, $k_\nu<k<k_{\nu+1}$.
+\end{itemize}
+\emph{Lower chains} are defined symmetrically. Let $\U_t(q)$ and $\Lo_t(q)$ be the sums of $q^{j}$ over all upper and all lower chains, respectively. The upper and the lower boundary of a hole can be chosen independently, so
+the number of $k$-holes with first vertex $P$ and last vertex $P+tv$ is, for $k\ge3$, the coefficient
+\begin{equation}\label{eq:UL}
+[q^{k-2}]\,\U_t(q)\Lo_t(q).
+\end{equation}
+% lax end
+We shall often use the following remark. If $z$ is an interior vertex of an upper chain, then the chain lies above the triangle $0zt$, hence
+\begin{equation}\label{eq:block}
+\text{no } k \text{ above } 0t \text{ lies below } 0z \text{ (for } k<z) \text{ or below } zt \text{ (for }k>z).
+\end{equation}
+
+\subsection*{Two-line holes} Let the lines be $P+\Z v$ and $P+u+\Z v$ with $v=(a,b)$, $a\ge1$ and $\det(v,u)=1$, so that the second line is the upper one. The vertices on the lower line form an open-up cup,
+because the points between two consecutive vertices must not lie in the polygon. Those on the upper line form an open-down cap. Conversely, an open-up cup with $r\ge1$ elements on the lower line and an
+open-down cap with $r'\ge1$ elements on the upper line form a two-line $(r+r')$-hole if $r+r'\ge3$. By Corollary~\ref{cor:chains}, $r,r'\le3$.
+
+\subsection*{Three-line holes} If $\conv S$ is a triangle as in Lemma~\ref{lem:types}, then $S$ contains its vertices $A,B,C$, and $S$ is a hole if and only if all three midpoints of the sides of $ABC$ are moved to the outside of the
+triangle by the perturbation. In this case the vertices together with $0,1,2,3$ midpoints form one $3$-hole, three $4$-holes, three $5$-holes and one $6$-hole.
+
+\section{Averages}\label{sec:averages}
+
+Let $p=3/\pi^2$, and for integers $s,s'\ge0$, not both $0$, let
+\begin{equation}\label{eq:omega}
+\omega(s,s')=\frac{3\max(s,s')-\min(s,s')}{\max(s,s')^2}.
+\end{equation}
+We write $x(P)$ for the first coordinate of $P$. In what follows, $M=2^R$ with $R\ge1$. A vector is \emph{primitive modulo} $M$ if its coordinates are not both even.
+
+\begin{lemma}\label{lem:equi}
+Let $M=2^R$, $R\ge1$, be fixed, and let $m\to\infty$.
+\begin{enumerate}
+\item Let $t\ge1$. The number of pairs $(P,v)$, where $v=(a,b)$ is primitive, $a\ge1$ and $P,P+tv\in\Lambda_m$, is $(p/t^2)m^4+o(m^4)$. The residues of $(x(P),v)$ modulo $M$ are asymptotically
+equidistributed among all $(x,v)$ with $x\in\Z/M$ and $v$ primitive modulo $M$.
+\item Let $s,s'\ge0$ be not both $0$. The number of triples $(P,v,u)$, where $v=(a,b)$, $a\ge1$, $u\in\Z^2$, $\det(v,u)=1$ and $P,\,P+sv,\,P+u,\,P+u+s'v\in\Lambda_m$, is $p\,\omega(s,s')\,m^4+o(m^4)$. The residues of $(x(P),v,u)$ modulo $M$ are
+asymptotically equidistributed in $\Z/M\times\SL(\Z/M)$.
+\item The number of triples $(P,v,u)$ with $v=(a,b)$, $u=(a',b')$, $a\ge1$, $a'\le-1$, $\det(v,u)=1$ and $P,P+2v,P+2u\in\Lambda_m$ is $\frac p4m^4+o(m^4)$, and the residues of $(x(P),v,u)$ modulo $M$ are again
+asymptotically equidistributed in $\Z/M\times\SL(\Z/M)$.
+\end{enumerate}
+\end{lemma}
+
+The proof, which uses Weil's bound for Kloosterman sums, is given in the appendix. (B\'ar\'any and Valtr used a related result of Balog and Deshouillers \cite{BD}.) The following lemma translates equidistribution into independent signs.
+
+\begin{lemma}\label{lem:signs}
+Let $\tau$ be a signature, $M=2^R$, $R\ge1$, and $0\le\rho<R$.
+\begin{enumerate}
+\item Let $(x,v)$ be uniformly distributed on $\{(x,v): x\in\Z/M,\ v=(a,b)\text{ primitive modulo }M\}$. Then $\Prob(v_2(a)=0)=\frac23$ and $\Prob(v_2(a)=\rho)=\frac13 2^{-\rho}$ for $\rho\ge1$. Let $t\ge1$ and
+$h=v_2(t)<R-\rho$. Under the condition $v_2(a)=\rho$, the signature $\tau^*=\tau^{x,a}$ satisfies $\tau^*_l(t)=\tau^*_l(0)$ for $l<h$ and $\tau^*_h(t)=-\tau^*_h(0)$, and the signs
+\[ \tau^*_l(0)\ (0\le l<R-\rho),\qquad \tau^*_l(t)\ (h<l<R-\rho) \]
+are independent and uniformly distributed on $\{-1,1\}$.
+\item Let $(x,v,u)$ be uniformly distributed on $\Z/M\times\SL(\Z/M)$, $v=(a,b)$, $u=(a',b')$. Under the condition $v_2(a)=\rho$ the signs $\tau_l(x)$ and $\tau_l(x+a')$, $\rho\le l<R$, are independent and uniformly distributed on $\{-1,1\}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+There are $\frac34 4^{R}$ primitive vectors modulo $2^R$, and the number of those with $2^\rho\mid a$, $\rho\ge1$, is $2^{R-\rho}2^{R-1}$. So $\Prob(2^\rho\mid a)=\frac23 2^{-\rho}$ for $\rho\ge1$, which gives the first claim.
+By \eqref{eq:bijection}, a uniformly distributed residue modulo $2^R$ has independent uniform signs $\tau_0,\dots,\tau_{R-1}$. If $v_2(a)=\rho$, then $ta$ is uniformly distributed among the residues with $v_2=\rho+h$, independently of $x$. So, given $x$, the
+residue $x+ta$ is uniformly distributed among those which agree with $x$ modulo $2^{\rho+h}$ but not modulo $2^{\rho+h+1}$. With \eqref{eq:bijection} and \eqref{eq:restrict} this proves (a).
+
+(b) If $a$ is odd, then $a'$ and $b$ are arbitrary and $b'$ is determined by them, so $a'$ is uniformly distributed on $\Z/M$ and independent of $x$. If $\rho\ge1$, then $a'b\equiv-1\pmod2$. For given $a$ we can choose $b'$ arbitrarily and $a'$ arbitrarily among the odd residues, and
+then $b=(ab'-1)/a'$ is determined. So, given $x$, the residue $x+a'$ is uniformly distributed among the residues of the parity opposite to that of $x$. In both cases \eqref{eq:bijection} gives the claim, since only levels $l\ge\rho$ are considered.
+\end{proof}
+
+By Lemma~\ref{lem:position}, the order type of $f$ on $\{0,\dots,t\}$ depends only on the signs $\tau_l(i)$ with $l\le\log_2t+1$. For $\rho\ge0$ let $\Exp_\rho$ denote the average over all $(x,v)$ with $v_2(a)=\rho$ as in Lemma~\ref{lem:signs}(a), for some sufficiently large $R$.
+% lax begin Lax219221.Averages
+We shall see in Section~\ref{sec:one} that the average of $\U_t\Lo_t$ only depends on the type of $f$, so that
+\begin{equation}\label{eq:EF}
+\Exp_\rho[\U_t\Lo_t]=\begin{cases}E_t^{\Ff}(q)&\text{if }\rho\text{ is even},\\ E_t^{\Fp}(q)&\text{if }\rho\text{ is odd.}\end{cases}
+\end{equation}
+% lax end
+By Lemma~\ref{lem:signs}(a), $\rho=v_2(a)$ is even with probability $\frac23+\frac13(\frac14+\frac1{16}+\cdots)=\frac79$. So \eqref{eq:UL}, Lemma~\ref{lem:equi}(a) and \eqref{eq:EF} give the following: for fixed $t\ge2$ and $k\ge3$, the number of one-line $k$-holes of $P_m$ whose
+first and last vertices are $P$ and $P+tv$ for some primitive $v=(a,b)$ with $a\ge1$ is
+\begin{equation}\label{eq:oneline}
+\frac{p}{t^2}\,[q^{k-2}]\Bigl(\frac79E_t^{\Ff}(q)+\frac29E_t^{\Fp}(q)\Bigr)m^4+o(m^4).
+\end{equation}
+(The proportion of the vectors $v$ with $v_2(a)\ge\rho$ tends to $0$ as $\rho\to\infty$, uniformly in $m$, and $\U_t\Lo_t$ is bounded for fixed $t$.)
+
+\section{Holes on two and on three lines}\label{sec:two}
+
+\begin{proposition}\label{prop:two}
+For fixed $S$, let $X_k^{(2)}(S)$ be the number of two-line $k$-holes of $P_m$ on non-vertical lines in which the vertices on each of the two lines span at most $S$ steps. Then $X_k^{(2)}(S)=(\kappa_k(S)+o(1))\,p\,m^4$ as $m\to\infty$, where
+\[ \lim_{S\to\infty}\kappa_k(S)=4,\ \frac{257}{49},\ \frac{136}{49},\ \frac{26}{49}\qquad\text{for }k=3,4,5,6. \]
+\end{proposition}
+\begin{proof}
+Let $v=(a,b)$, $a\ge1$, $\rho=v_2(a)$. By Corollary~\ref{cor:chains} (with up and down exchanged), \eqref{eq:line} and \eqref{eq:restrict}, the point $P=(x,y)$ is the first element of an open-up cup of span $2^e$ on its line if and only if $\tau_l(x)=1$ for $\rho\le l<\rho+e$; there is then one
+such cup with two elements and, if $e\ge1$, one with three elements. Similarly $P+u$, $u=(a',b')$, is the first element of an open-down cap of span $2^{e'}$ if and only if $\tau_l(x+a')=-1$ for $\rho\le l<\rho+e'$. By Lemma~\ref{lem:signs}(b) the two conditions
+hold simultaneously with probability $2^{-e-e'}$, whatever $\rho$ is. (As in \eqref{eq:oneline}, the vectors $v$ with large $\rho$ are negligible.) A chain with one element has span $0$ and imposes no condition. We put $D_1(0)=1$, $D_2(2^e)=2^{-e}$ for $e\ge0$, $D_3(2^e)=2^{-e}$ for $e\ge1$, and $D_r(s)=0$ in all other cases. Then Lemma~\ref{lem:equi}(b) shows that
+the number of triples consisting of a pair of consecutive lines, an open-up cup with $r$ elements on the lower line and an open-down cap with $r'$ elements on the upper line, with spans at most $S$, is asymptotically $p\,m^4$ times
+\[ \Sigma_{r,r'}=\sum_{s,s'}D_r(s)D_{r'}(s')\,\omega(s,s') , \]
+where the sum is over $s,s'\le S$; we now let $S\to\infty$.
+
+If one of the two chains of a hole has span at least $2$, then its line contains three points of the closed lattice polygon, and the pair of lines is determined by the hole. The remaining holes are lattice triangles of area $\frac12$, which are obtained from three pairs of lines, and lattice parallelograms of
+area $1$, which are obtained from two (up to the $O(m^3)$ polygons with a vertical side). The triangles of area $\frac12$ contribute $\omega(1,0)+\omega(0,1)=6$ to the sum for $k=3$, so $4$ has to be subtracted. The parallelograms contribute $\omega(1,1)=2$ to the sum for $k=4$, so $1$ has to be subtracted.
+
+% lax begin Lax219221Proofs.kappa_eq_proof
+It remains to compute $\Sigma_{r,r'}$. We have $\omega(2^e,0)=3\cdot2^{-e}$, $\omega(2^e,2^e)=2\cdot 2^{-e}$ and $\omega(2^e,2^{e'})=3\cdot2^{-e'}-2^{e}4^{-e'}$ for $e<e'$. Hence $\Sigma_{1,2}=3\sum_{e\ge0}4^{-e}=4$, $\Sigma_{1,3}=3\sum_{e\ge1}4^{-e}=1$,
+\[ \Sigma_{3,3}=\sum_{e\ge1}2\cdot8^{-e}+2\sum_{1\le e<e'}\bigl(3\cdot2^{-e}4^{-e'}-8^{-e'}\bigr)=\frac27+\frac{12}{49}=\frac{26}{49}, \]
+and with $\sum_{e'\ge0}2^{-e'}\omega(1,2^{e'})=2+\sum_{e'\ge1}(3\cdot4^{-e'}-8^{-e'})=\frac{20}7$ we get $\Sigma_{2,3}=\Sigma_{3,3}+\frac{20}7-2=\frac{68}{49}$ and $\Sigma_{2,2}=\Sigma_{2,3}+\frac{20}7=\frac{208}{49}$.
+% lax end
+% lax begin Lax219221.TwoLineSums
+The limits of $\kappa_k(S)$ are therefore $2\Sigma_{1,2}-4=4$, $2\Sigma_{1,3}+\Sigma_{2,2}-1=\frac{257}{49}$, $2\Sigma_{2,3}=\frac{136}{49}$ and $\Sigma_{3,3}=\frac{26}{49}$.
+% lax end
+\end{proof}
+
+\begin{proposition}\label{prop:three}
+The number of three-line $k$-holes of $P_m$ is $(\lambda_k+o(1))\,p\,m^4$ with $\lambda_k=\frac1{24},\frac18,\frac18,\frac1{24}$ for $k=3,4,5,6$.
+\end{proposition}
+\begin{proof}
+We neglect the $O(m^3)$ triangles with a vertical side. Let $ABC$ be a triangle as in Lemma~\ref{lem:types}, and let $A$ be the vertex which is the middle one with respect to the first coordinate. The reflection $y\mapsto m-1-y$ of the grid reverses all vertical displacements. On non-vertical lines this has the same effect as replacing $\tau$ by $-\tau$, and our argument works for every signature. So we may first assume that $A$ lies
+below the side $BC$. We may assume that $B$ is to the right of $A$ and $C$ to the left, and write $B=A+2v$, $C=A+2u$, $v=(a,b)$, $u=(a',b')$, so $a\ge1$, $a'\le-1$ and $\det(v,u)=1$. The midpoints $A+v$ and $A+u$ must be moved down, and the midpoint $A+v+u$ of $BC$
+must be moved up. By \eqref{eq:line}, \eqref{eq:parity} and Lemma~\ref{lem:open}(b) with $e=e'=0$, the midpoint $D$ of a side with direction $(a_1,b_1)$ is moved up if and only if $\tau_{\rho}(x(D))=1$, $\rho=v_2(a_1)$.
+
+Exactly one of $a,a',a-a'$ is even, since $\det(v,u)$ is odd. If $a$ is even, then $a'$ and $a-a'$ are odd, and the midpoints $A+u$ and $A+v+u$ have first coordinates of the same parity. So both are moved up or both are moved down, and the triangle does not give a hole. The case where $a'$ is even is similar. If $a$ and $a'$ are odd,
+then $A+v$ and $A+u$ are moved down if and only if $\tau_0(x(A)+1)=-1$, and $A+v+u$ is moved up if and only if $\tau_\rho(x(A)+a+a')=1$ with $\rho=v_2(a-a')\ge1$. For given $v,u$ the two conditions are independent and hold with probability $\frac12$ each when $x(A)$ is uniformly distributed modulo a high power of $2$, because
+adding $2^\rho$ to $x(A)$ changes $\tau_\rho$ but not $\tau_0$. (As in \eqref{eq:oneline}, the pairs $(v,u)$ with large $\rho$ are negligible.) The probability that $a$ and $a'$ are odd is $\frac13$. By Lemma~\ref{lem:equi}(c) we get $\frac13\cdot\frac14\cdot\frac p4m^4$ triangles, and by symmetry
+the same number of triangles in which $A$ lies above $BC$. The total is $\frac p{24}m^4$ up to $o(m^4)$. The claim follows from the description of the three-line holes in Section~\ref{sec:types}.
+\end{proof}
+
+\section{Holes on one line}\label{sec:one}
+
+In this section we compute the averages in \eqref{eq:EF}. We always consider the average over the signs described in Lemma~\ref{lem:signs}(a): the signs $\tau_l(0)$, and the signs $\tau_l(t)$ with $l>h=v_2(t)$, are independent and uniformly distributed, and $\tau_l(t)=\tau_l(0)$ for
+$l<h$, $\tau_h(t)=-\tau_h(0)$. (We write $\tau$ instead of $\tau^*$.) We include the functions $H_\tau$ in order to compare the result with \cite{BV}, and write $E_t^H$ for the corresponding average. Put $w=\lfloor\log_2t\rfloor$.
+
+There are two symmetries. The replacement of $f$ by $-f$ exchanges $\U_t$ and $\Lo_t$. The reflection $i\mapsto t-i$, which replaces $\tau_l(i)$ by $\tau_l(t-i)$, preserves $\U_t$ and $\Lo_t$. Both preserve the types of functions and the distribution of the signs.
+
+% lax begin Lax219221.OddSpans
+\begin{proposition}\label{prop:oddH}
+Let $t\ge3$ be odd. Then $E_t^{\Fp}=E_t^H=\bigl(1+(2-2^{1-w})q+(1-2^{1-w})q^2\bigr)^2$.
+\end{proposition}
+% lax end
+% lax begin Lax219221Proofs.hasAvg_odd_proof
+\begin{proof}
+Here $g=\tau_0$ and $\tau_0(t)=-\tau_0(0)$. By symmetry let $\tau_0(0)=-1$ and $\tau_0(t)=1$. Then the high numbers $0<k<t$ lie above $0t$, and the low ones lie below. Let $0,k_1,\dots,k_j,t$ be an upper chain, $j\ge1$. Its interior vertices are high, i.e.\ congruent to $t$ modulo $2$. High numbers $k<k_1$
+lie above the pair $0k_1$. So the conditions in the definition of an upper chain say precisely that $k_1,\dots,k_j,t$ is an open-down cap for the restriction of $f$ to the high class. By Corollary~\ref{cor:chains} and \eqref{eq:halves}, for every $e\ge0$ with
+\begin{equation}\label{eq:tau-t}
+2^{e+1}<t\qquad\text{and}\qquad\tau_1(t)=\dots=\tau_e(t)=-1
+\end{equation}
+there is one such chain with $j=1$, namely $k_1=t-2^{e+1}$, and if $e\ge1$, also one with $j=2$; there are no others. The first condition in \eqref{eq:tau-t} means $e\le w-1$, and the second one has probability $2^{-e}$. So the average of $\U_t$ is
+$1+\sum_{e=0}^{w-1}2^{-e}q+\sum_{e=1}^{w-1}2^{-e}q^2$. By symmetry the average of $\Lo_t$ is the same. Finally $\U_t$ depends only on the signs $\tau_l(t)$, $l\ge1$, and $\Lo_t$ depends only on $\tau_l(0)$, $l\ge1$. So they are independent.
+\end{proof}
+% lax end
+
+% lax begin Lax219221.OddSpansMerged
+\begin{proposition}\label{prop:oddF}
+Let $t\ge7$ be odd. Then
+\[ E_t^{\Ff}=\frac14\bigl(1+(2-2^{2-w})q+(1-2^{2-w})q^2\bigr)^2+\frac12(1+q)^3+\frac14(1+q)^{\eta(t)}, \]
+where $\eta(t)=4$ if $t\equiv\pm1\pmod{12}$ and $\eta(t)=2$ otherwise. Moreover, $E_3^{\Ff}=(1+q)^2$ and $E_5^{\Ff}=\frac34(1+q)^2+\frac14(1+q)^4$.
+\end{proposition}
+% lax end
+\begin{proof}
+% lax begin Lax219221Proofs.hasAvg_odd_merged_proof
+Now $g=2\tau_0+\tau_1$. By symmetry let $\tau_0(0)=-1$, so $l:=g(0)\in\{-1,-3\}$ and $h:=g(t)\in\{1,3\}$, and each of the four possibilities has probability $\frac14$. By \eqref{eq:gplus2}, the values of $g$ at the numbers $0<k<t$ are
+\begin{align*}
+&l \text{ on } A_0=\{k\equiv0\ (4)\}, & &-4-l \text{ on } A_2=\{k\equiv2\ (4)\},\\
+&h \text{ on } B_0=\{k\equiv t\ (4)\}, & &4-h \text{ on } B_2=\{k\equiv t+2\ (4)\}.
+\end{align*}
+If we combine the two symmetries, we obtain a symmetry which maps $(l,h)$ to $(-h,-l)$, and exchanges $A_0$ with $B_0$, $A_2$ with $B_2$, and upper with lower chains. In what follows, heights are heights of leading terms; this is justified by Lemma~\ref{lem:position}.
+
+\smallskip\noindent\emph{Case $(l,h)=(-1,1)$, $t\ge7$.} The numbers in $A_0\cup A_2$ lie below $0t$, and those in $B_0\cup B_2$ lie above. Suppose that an upper chain has an interior vertex $z\in B_2$, so $g(z)=3$. If $z<t-2$, then $z<t-4$, and $t-4\in B_0$ has height $1=g(t)$ and lies below $zt$. If $z=t-2$, then $t-4\in B_0$ lies below $0z$, since the
+height of the segment at $t-4$ is $3-\frac8{t-2}>1$. Both contradict \eqref{eq:block}. So all interior vertices belong to $B_0$. The numbers in $B_2$ have height $3$ and never lie below a pair of elements of $\{0\}\cup B_0\cup\{t\}$. As in the proof of Proposition~\ref{prop:oddH}, the upper chains with $j\ge1$ correspond to the open-down
+caps ending in $t$ for the restriction of $f$ to the class of $t$ modulo $4$. We get the condition $2^{e+2}<t$, i.e.\ $e\le w-2$, and $\tau_2(t)=\dots=\tau_{e+1}(t)=-1$. So $\U_t$ has the average $1+(2-2^{2-w})q+(1-2^{2-w})q^2$. The average of $\Lo_t$ is the same by symmetry, and $\U_t$, $\Lo_t$ are independent.
+
+\smallskip\noindent\emph{Case $(l,h)=(-3,3)$, $t\ge3$.} The height of $0t$ at $k$ is $-3+6k/t$. So $B_0$ (height $3$) lies above $0t$, $A_0$ lies below, $k\in A_2$ (height $-1$) lies above $0t$ if and only if $k<t/3$, and $k\in B_2$ (height $1$) if and only if $k<2t/3$.
+
+We claim that an interior vertex $z$ of an upper chain is not in $B_0$. Suppose that $z=t-4j$, $j\ge1$. The segment $0z$ has height $1$ at $2z/3$ and height $-1$ at $z/3$, and $zt$ is horizontal at height $3$. So by \eqref{eq:block} there is no $k\in B_2$ with $\frac23z<k<\frac23t$ and no $k\in A_2$ with $\frac13z<k<\frac13t$.
+The first interval has length $\frac83j$. If $j\ge2$ then this is more than $4$, a contradiction. Let $j=1$ and $t=12s+r$ with $r\in\{1,3,5,7,9,11\}$. The intervals are $(\frac23t-\frac83,\frac23t)$ and $(\frac13t-\frac43,\frac13t)$. For $r=1,3,5,11$ the first one contains the element $8s-1$, $8s+1$, $8s+3$, $8s+5$ of $B_2$, respectively, and for $r=7,9$ the second one contains the element $4s+2$
+of $A_2$. This proves the claim.
+
+Let $\mathbf b$ be the largest element of $B_2$ below $\frac23t$, and $\mathbf a$ the largest element of $A_2$ below $\frac13t$, if they exist. If $z\in B_2$ is an interior vertex of an upper chain, then all $k\in B_2$ with $z<k<\frac23t$ lie below $zt$ and above $0t$. So $z=\mathbf b$ by \eqref{eq:block}. In the same way an interior vertex in $A_2$ must be
+$\mathbf a$. We find out when the chains with the sets of interior vertices $\{\mathbf a\}$, $\{\mathbf b\}$, $\{\mathbf a,\mathbf b\}$ are upper chains. The segment $0\mathbf b$ has height $-1$ at $\mathbf b/2$, so $\{\mathbf b\}$ is allowed if and only if $\mathbf a<\mathbf b/2$ (or $\mathbf a$ does not exist). The segment $\mathbf a t$ has height $1$ at $(\mathbf a+t)/2$, so
+$\{\mathbf a\}$ is allowed if and only if $\mathbf b<(\mathbf a+t)/2$. The same two inequalities express that $\mathbf a$ lies above $0\mathbf b$ and that $\mathbf b$ lies above $\mathbf at$. So $\{\mathbf a,\mathbf b\}$ is allowed if and only if both hold. (Equality is impossible because $\mathbf a$ is even and $\mathbf b,t$ are odd.) For $t=12s+r\ge7$ we have
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+$r$ & 1 & 3 & 5 & 7 & 9 & 11\\ \midrule
+$\mathbf a$ & $4s-2$ & $4s-2$ & $4s-2$ & $4s+2$ & $4s+2$ & $4s+2$\\
+$\mathbf b$ & $8s-1$ & $8s+1$ & $8s+3$ & $8s+1$ & $8s+3$ & $8s+5$\\
+$\mathbf a<\mathbf b/2$ & yes & yes & yes & no & no & yes\\
+$\mathbf b<(\mathbf a+t)/2$ & yes & no & no & yes & yes & yes\\ \bottomrule
+\end{tabular}
+\end{center}
+Hence $\U_t=(1+q)^2$ if $r\in\{1,11\}$, and $\U_t=1+q$ otherwise. For $t=3,5$ the number $\mathbf a$ does not exist, $\mathbf b=1,3$, and $\U_t=1+q$ as well. By symmetry $\Lo_t=\U_t$. So $\U_t\Lo_t=(1+q)^{\eta(t)}$.
+
+\smallskip\noindent\emph{Case $(l,h)=(-1,3)$, $t\ge7$.} The height of $0t$ at $k$ is $-1+4k/t$. So $B_0$ (height $3$) lies above $0t$, $A_0$ (height $-1$) and $A_2$ (height $-3$) lie below, and $k\in B_2$ (height $1$) lies above $0t$ if $k<t/2$ and below if $k>t/2$.
+
+\emph{Upper chains.} Let $z=t-4j\in B_0$ be an interior vertex. The segment $0z$ has height $1$ at $z/2$, so by \eqref{eq:block} there is no $k\in B_2$ with $\frac z2<k<\frac t2$. This interval contains $2j$ consecutive integers, so $j=1$, and the integers are $\frac{t-3}2$ and $\frac{t-1}2$. One of them is congruent to $t+2$ modulo $4$ if and only if
+$t\equiv1$ or $3\pmod8$. So $z=t-4$ and $t\equiv5,7\pmod8$. An interior vertex in $B_2$ must be the largest element $\mathbf b$ of $B_2$ below $t/2$, as above. The set $\{\mathbf b\}$ is always allowed. If $t\equiv5,7\pmod 8$, then $\{t-4\}$ is allowed, and so is $\{\mathbf b,t-4\}$ since $\mathbf b<\frac{t-4}2$. So $\U_t=1+q$ for $t\equiv1,3\pmod8$, and
+$\U_t=(1+q)^2$ for $t\equiv5,7\pmod8$.
+
+\emph{Lower chains.} Suppose that $z\in A_2$ is an interior vertex; its height is $-3$. If $z\ge6$, then $4\in A_0$ lies above $0z$ and below $0t$. If $z=2$ and $t\ge9$, then $4$ lies above $zt$, whose height at $4$ is $-3+\frac{12}{t-2}<-1$. If $z=2$ and $t=7$, then $5\in B_2$ lies above $zt$, whose height at $5$ is $\frac35$, and below $0t$. All this contradicts the analogue of \eqref{eq:block} for lower chains.
+Let $z=4j\in A_0$ be an interior vertex. The segment $zt$ has height $1$ at $\frac{t+z}2$, so there is no $k\in B_2$ with $\frac t2<k<\frac{t+z}2$. As before we get $j=1$, and one of the integers $\frac{t+1}2,\frac{t+3}2$ belongs to $B_2$ if and only if $t\equiv5$ or $7\pmod 8$. So $z=4$ and $t\equiv1,3\pmod8$. An interior vertex in $B_2$ must be the smallest element
+$\mathbf b'$ of $B_2$ above $t/2$. Again $\{\mathbf b'\}$ is always allowed, and if $t\equiv1,3\pmod 8$, then $\{4\}$ and $\{4,\mathbf b'\}$ are allowed, since $\mathbf b'>\frac{t+4}2$. So $\Lo_t=(1+q)^2$ for $t\equiv1,3\pmod8$ and $\Lo_t=1+q$ for $t\equiv5,7\pmod8$.
+
+In all cases $\U_t\Lo_t=(1+q)^3$. By symmetry the same is true for $(l,h)=(-3,1)$. This proves the formula for $t\ge7$.
+% lax end
+
+\smallskip\noindent\emph{Small $t$.} 
+% lax begin Lax219221Proofs.hasAvg_three_proof
+If $t=3$, then $0t$ is neither open down nor open up, so one of the numbers $1,2$ lies above $0t$ and the other below, and $\U_t=\Lo_t=1+q$.
+% lax end
+% lax begin Lax219221Proofs.hasAvg_five_proof
+Let $t=5$. The case $(-3,3)$ was treated above. If $(l,h)=(-1,1)$, then $g(1)=1$, $g(3)=3$, and $\{1\},\{3\},\{1,3\}$ are all allowed, so $\U_t=(1+q)^2$, and $\Lo_t=(1+q)^2$ by symmetry.
+If $(l,h)=(-1,3)$, then $g(1),\dots,g(4)=3,-3,1,-1$, and only $1$ lies above $0t$, so $\U_t=1+q$. The number $3$ lies above $2t$ and above $04$, so $\{3\}$ is the only possible set of interior vertices of a nontrivial lower chain, and it is allowed. So $\Lo_t=1+q$. The case $(-3,1)$ is symmetric.
+% lax end
+\end{proof}
+
+% lax begin Lax219221.EvenSpans
+\begin{proposition}\label{prop:even}
+Let $t$ be even and not a power of $2$. Then $E_t^H=E_{t/2}^H$, $E_t^{\Fp}=E_{t/2}^{\Ff}$, and $E_t^{\Ff}=E_{t/2}^{\Fp}$ if $t\ne6$. Moreover, $E_6^{\Ff}=(1+q)^2(1+\frac12q)$.
+\end{proposition}
+% lax end
+\begin{proof}
+% lax begin Lax219221Proofs.hasAvg_even_proof
+Let $\pi=2$ if $f$ is of type $H$ or $\Fp$, and $\pi=4$ if $f$ is of type $\Ff$ and $4\mid t$. In these cases $g(k)=g(0)=g(t)$ if $\pi\mid k$, and $g(k)\ne g(0)$ otherwise. Since $t/\pi$ is not a power of $2$, Lemma~\ref{lem:open}(a), applied to the restriction of $f$ to $\pi\Z$, shows that $\pi\Z\cap(0,t)$ contains a number above $0t$ and a number below $0t$.
+Suppose that an upper chain has an interior vertex $z\notin\pi\Z$. Then $g(z)>g(0)$, and every element of $\pi\Z\cap(0,t)$ lies below $0z$ or $zt$. This contradicts \eqref{eq:block}. So all interior vertices are in $\pi\Z$, and the numbers $k\notin\pi\Z$ that lie above $0t$ also lie above every pair of elements of $\pi\Z\cap[0,t]$. The same holds for lower chains. So $\U_t$ and $\Lo_t$ are the same for $f$ and for its restriction to
+$\pi\Z$. By \eqref{eq:halves} this proves the claim for the types $H$ and $\Fp$. For the type $\Ff$ and $4\mid t$ we get $E_t^{\Ff}=E_{t/4}^{\Ff}=E_{t/2}^{\Fp}$.
+
+Now let $f=\Ff_\tau$ and $t\equiv2\pmod4$, $t\ge6$. By symmetry we may assume that $g(0)=-1$ and $g(t)=-3$. Then the numbers $0<k<t$ with $k\equiv0\pmod 4$ have height $-1$ and lie above $0t$, those with $k\equiv2\pmod 4$ have height $-3$ and lie below, and the odd ones have height $1$ or $3$ and lie above. Suppose that $z$ is an odd interior vertex of an upper chain. If $z\ge5$, then $4$ lies below $0z$, a contradiction.
+If $z\in\{1,3\}$, then $4$ lies below $zt$ if and only if $(g(z)+1)(t-z)>(g(z)+3)(4-z)$. Since $\frac{g(z)+3}{g(z)+1}\le2$, this is true if $t>8-z$. So there are no odd interior vertices if $t\ge10$, and $\U_t,\Lo_t$ are the same as for the restriction of $f$ to the even numbers, which is of type $\Fp$. This proves $E_t^{\Ff}=E_{t/2}^{\Fp}$.
+% lax end
+
+% lax begin Lax219221Proofs.hasAvg_six_proof
+If $t=6$, then $4$ lies above $06$ and $2$ lies below. So $\Lo_6=1+q$. The displayed inequality fails only for $z=1$, $g(1)=1$. If $g(1)=1$, then the heights of $0,\dots,6$ are $-1,1,-3,3,-1,1,-3$, and the possible sets of interior vertices of upper chains are $\emptyset,\{4\},\{1\},\{1,4\}$, so $\U_6=(1+q)^2$. If $g(1)=3$, then $\U_6=1+q$. By Lemma~\ref{lem:signs}(a) for $t=1$, both
+cases have probability $\frac12$. So $E_6^{\Ff}=(1+q)\cdot\frac12\bigl((1+q)^2+(1+q)\bigr)$.
+% lax end
+\end{proof}
+
+% lax begin Lax219221.PowersOfTwo
+\begin{proposition}\label{prop:powers}
+For $\mu\ge0$ let $B_\mu(q)=1+2^\mu q+(2^{\mu+1}-\mu-2)q^2+(2^\mu-\mu-1)q^3$. For $s\ge1$ we have
+\[ E_{2^s}^H=(1+q)\Bigl(2^{1-s}+\sum_{\mu=1}^{s-1}2^{-\mu}B_\mu(q)\Bigr). \]
+For the types $\Ff$ and $\Fp$ the same formula holds if $B_\mu$ is replaced by $B_{\mu-1}$ for all $\mu$ with $2\le\mu\le s-1$ and $\mu\equiv s-1\pmod 2$ (type $\Ff$) or $\mu\equiv s\pmod2$ (type $\Fp$).
+\end{proposition}
+% lax end
+% lax begin Lax219221Proofs.hasAvg_pow_proof
+\begin{proof}
+Let $t=2^s$ and $\eps_j=\tau_j(0)=\tau_j(t)$ for $0\le j<s$; these signs are independent and uniformly distributed. Let $C_j$ be the set of all $0<k<t$ with $v_2(k)=j$; it consists of $2^{s-1-j}$ numbers. By \eqref{eq:anti}, $\tau_i(k)=\eps_i$ for $k\in C_j$, $i<j$, and $\tau_j(k)=-\eps_j$. We say that level $j$ is \emph{leading} if it is
+the first member of a merged pair, i.e.\ if $j$ is even and $f$ is of type $\Ff$, or $j$ is odd and $f$ is of type $\Fp$. The first difference between $k\in C_j$ and the endpoints occurs in the term of $f$ which contains $\tau_j$. We measure heights relative to $0t$ in multiples of the corresponding power of $\delta$. If $j$ is not leading, then $k$ has the relative height $-2\eps_j$.
+If $j$ is leading and $j\le s-2$, then the relative height is $-4\eps_j+(\tau_{j+1}(k)-\eps_{j+1})$. If $j=s-1$ is leading, then $C_j=\{t/2\}$, the endpoints have the values $2\eps_j\pm1$, and $t/2$ has relative height $-4\eps_j\pm1$. In all cases \emph{$C_j$ lies entirely above $0t$ if $\eps_j=-1$, and entirely below if $\eps_j=1$.}
+
+By symmetry let $\eps_{s-1}=-1$. We claim that $\U_t=1+q$, the interior vertex being $t/2$. Indeed, let $z\in C_j$ with $j<s-1$ lie above $0t$. If $\tau_j$ and $\tau_{s-1}$ do not occur in the same term of $f$, then the height of $z$ is of larger order than that of $t/2$, and $t/2$ lies below $0z$ or $zt$. Otherwise $j=s-2$ is leading, $z\in\{t/4,3t/4\}$ has height $4$ or $6$, $t/2$ has
+height $2$, and $0z$ or $zt$ has height at least $\frac23\cdot4>2$ at $t/2$. So $z$ is not an interior vertex of an upper chain by \eqref{eq:block}.
+
+Now consider lower chains. If $\eps_j=-1$ for all $j$, which has probability $2^{1-s}$ under the condition $\eps_{s-1}=-1$, then $\Lo_t=1$. Otherwise let $j<s-1$ be the largest number with $\eps_j=1$ and put $\mu=s-1-j\ge1$; for given $\mu$ this has probability $2^{-\mu}$. We claim that all interior vertices $z$ of lower chains are in $C_j$. Suppose that $z\in C_i$, $i<j$. If
+$\tau_i$ and $\tau_j$ do not occur in the same term, then all elements of $C_j$ lie above $0z$ or $zt$, a contradiction. If they do, then $i=j-1$ is leading, the relative heights of the elements of $C_{j-1}$ are $-4$ or $-6$, and those of $C_j$ are $-2$. The numbers $z\pm2^{j-1}$ are multiples of $2^j$, and one of them, say $k$, belongs to $C_j$. If $k<z$, then $z\ge3\cdot2^{j-1}$ and the height of $0z$
+at $k$ is at most $-4\cdot\frac23<-2$. The case $k>z$ is similar. Again $k$ lies above $0z$ or $zt$, a contradiction.
+
+So the interior vertices are in $C_j$, which is a progression with $2^\mu$ terms and difference $2^{j+1}$. First let $j$ not be leading. Then all elements of $C_j$ have the same relative height $-2$, and as before the lower chains with at least one interior vertex correspond to the open-up cups for the restriction of $f$ to this progression, which is again of type $\Ff$, $\Fp$ or $H$. By Corollary~\ref{cor:chains} we get
+$\Lo_t=B_\mu(q)$.
+
+Finally let $j$ be leading. Then $j+1\le s-1$ and $\eps_{j+1}=-1$, so the elements of $C_j$ alternately have the relative heights $-2$ (near) and $-4$ (far). If $\mu=1$, then $C_j=\{t/4,3t/4\}$ contains one near and one far element. The far element $z$ is allowed, since at the near element the segment $0z$ or $zt$ has the height $-\frac43>-2$. The near element is allowed, and both together are allowed, since their relative
+heights at $\frac t4,\frac{3t}4$ are $-2,-4$ or $-4,-2$. So $\Lo_t=(1+q)^2=B_1(q)$. Let $\mu\ge2$ and suppose that a far element $z=2^jz'$ is an interior vertex. We have $t=2^jt'$ with $t'=2^{\mu+1}\ge8$, so $z'\ge5$ or $t'-z'\ge5$. In the first case the near element $z-2^{j+1}$ lies above $0z$, because the height of the segment at this place is $-4\frac{z'-2}{z'}<-2$. The second case is similar with
+$z+2^{j+1}$ and $zt$. This is a contradiction. So all interior vertices are near, and the far elements lie below all pairs of elements of $\{0,t\}\cup C_j$ that are near or endpoints. The near elements form a progression with $2^{\mu-1}$ terms and difference $2^{j+2}$, and as before we get $\Lo_t=B_{\mu-1}(q)$.
+\end{proof}
+% lax end
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\subsection*{No large holes} 
+% lax begin Lax219221Proofs.no_large_holes_proof
+By Corollary~\ref{cor:chains} a two-line hole has at most $3+3$ vertices, and three-line holes have at most $6$. In Section~\ref{sec:one} the polynomial $\U_t\Lo_t$ has degree at most $4$ in all cases, so one-line holes have at most $6$ vertices as well by \eqref{eq:UL}. The same is true for vertical lines, since they carry
+functions of type $\Ff$, too. So $X_k(P_m)=0$ for $k\ge7$.
+% lax end
+
+\subsection*{Negligible holes} We show that for every $\zeta>0$ there are $T$ and $S$ such that, for all large $m$, the number of
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item one-line holes on non-vertical lines with first and last vertices $P,P+tv$ with $t>T$,
+\item two-line holes on non-vertical lines in which the vertices on one of the lines span more than $S$ steps, and
+\item one- and two-line holes on vertical lines
+\end{enumerate}
+is at most $\zeta m^4$. The number of pairs $P,P+tv\in\Lambda_m$ with $v=(a,b)$, $a\ge1$, is at most $3m^4/t^2$, since there are at most $3(m/t)^2$ vectors $v$. The proofs in Section~\ref{sec:one} show that there are $O(\log^2t)$ holes for each pair if $t$ is not a power of $2$, and $O(t)$ holes if $t$ is a power of $2$. Since
+$\sum t^{-2}\log^2t$ and $\sum_s2^{-s}$ converge, this settles (i).
+
+For (ii) let $v=(a,b)$, $a\ge1$, let $|v|=\max(a,|b|)$, $\rho=v_2(a)$, and consider the holes for which the vertices on the lower line span $2^e$ steps and those on the upper line span at most $2^e$ steps. Then $|v|\le m/2^e$. The first vertex $P=(x,y)$ on the lower line satisfies $\tau_l(x)=1$ for $\rho\le l<\rho+e$. This determines $2^\rho$ residue classes modulo $2^{\rho+e}\le2^ea\le m$ for $x$, so
+there are at most $2m^2/2^e$ such points. By Corollary~\ref{cor:chains}, at most two cups of span $2^e$ start at $P$. The upper line contains at most $2m/|v|$ points of $\Lambda_m$, and at most $2e+2$ caps of span at most $2^e$ start at each of them. So the number of holes under consideration is at most
+\[ \sum_{0<|v|\le m/2^e}\frac{2m^2}{2^e}\cdot2\cdot\frac{2m}{|v|}\,(2e+2)=O\bigl(m^4(e+1)4^{-e}\bigr), \]
+since $\sum_{0<|v|\le Y}|v|^{-1}\le8Y$. The same bound holds if the roles of the two lines are exchanged. Summation over $2^e>S$ proves (ii). Finally, by the same arguments, a vertical line contains $O(m^2\log^2m)$ one-line holes, and a pair of consecutive vertical lines contains $O(m^2\log^2m)$ two-line holes. This proves (iii).
+
+\subsection*{Triangles and hexagons} We put $\bar E_t=\frac79E_t^{\Ff}+\frac29E_t^{\Fp}$. 
+% lax begin Lax219221.ConstantSums
+By \eqref{eq:oneline}, Propositions~\ref{prop:two} and \ref{prop:three} and the estimates above, for $k=3,\dots,6$ we have $X_k(P_m)=c_km^4+o(m^4)$ with
+\begin{equation}\label{eq:sum}
+c_k=p\Bigl(\kappa_k+\lambda_k+\sum_{t\ge2}\frac{[q^{k-2}]\bar E_t}{t^2}\Bigr),\qquad \kappa_3=4,\ \kappa_6=\tfrac{26}{49},\ \lambda_3=\lambda_6=\tfrac1{24}.
+\end{equation}
+% lax end
+% lax begin Lax219221Proofs.c_eq_proof
+We compute the sum for $k=3$ and $k=6$, separately for powers of $2$ and other $t$.
+
+\emph{Powers of $2$.} For $k=3$ we need the coefficient of $q$. Without the modification in Proposition~\ref{prop:powers} it is $[q]E^H_{2^s}=s$, and each replacement of $B_\mu$ by $B_{\mu-1}$ decreases it by $\frac12$. For $k=6$ the coefficient of $q^4$ in $E^H_{2^s}$ is $\sum_{\mu=1}^{s-1}(1-(\mu+1)2^{-\mu})$, and a replacement decreases it by
+$(1-(\mu+1)2^{-\mu})-(\frac12-\mu2^{-\mu})=\frac12-2^{-\mu}$. For type $\Ff$ the replacements occur for $\mu\ge2$ and $s=\mu+1,\mu+3,\dots$, and for type $\Fp$ for $\mu\ge2$ and $s=\mu+2,\mu+4,\dots$. Since $\frac79\cdot\frac{16}{15}\cdot\frac14+\frac29\cdot\frac{16}{15}\cdot\frac1{16}=\frac29$, a function $\phi(\mu)$ summed over all replacements with the weights $\frac79,\frac29$ and $4^{-s}$ gives
+$\frac29\sum_{\mu\ge2}4^{-\mu}\phi(\mu)$. So
+\begin{align*}
+\sum_{s\ge1}\frac{[q]\bar E_{2^s}}{4^s}&=\sum_{s\ge1}\frac s{4^s}-\frac29\sum_{\mu\ge2}\frac{4^{-\mu}}2=\frac49-\frac1{108}=\frac{47}{108},\\
+\sum_{s\ge1}\frac{[q^4]\bar E_{2^s}}{4^s}&=\frac13\sum_{\mu\ge1}4^{-\mu}\Bigl(1-\frac{\mu+1}{2^\mu}\Bigr)-\frac29\sum_{\mu\ge2}4^{-\mu}\Bigl(\frac12-\frac1{2^\mu}\Bigr)=\frac4{441}-\frac1{189}=\frac5{1323}.
+\end{align*}
+
+\emph{Other $t$.} Let $t=2^ez$ with $z\ge3$ odd. By Proposition~\ref{prop:even}, except for the special role of $t=6$, $E_t^{\Ff}$ equals $E_z^{\Ff}$ if $e$ is even and $E_z^{\Fp}$ if $e$ is odd, and $E_t^{\Fp}$ equals $E_z^{\Fp}$ if $e$ is even and $E_z^{\Ff}$ if $e$ is odd. Since $\sum4^{-e}$ is $\frac{16}{15}$ over the even $e\ge0$ and $\frac4{15}$ over the odd ones,
+\begin{equation}\label{eq:weights}
+\sum_{e\ge0}4^{-e}\bar E_{2^ez}=\Bigl(\frac79\cdot\frac{16}{15}+\frac29\cdot\frac4{15}\Bigr)E_z^{\Ff}+\Bigl(\frac79\cdot\frac4{15}+\frac29\cdot\frac{16}{15}\Bigr)E_z^{\Fp}=\frac89E_z^{\Ff}+\frac49E_z^{\Fp}.
+\end{equation}
+The special role of $t=6$ increases $[q]E_t^{\Ff}$ by $\frac12$ for $t=3\cdot2^e$ with $e$ odd and $[q]E_t^{\Fp}$ by $\frac12$ for $t=3\cdot2^e$ with $e\ge2$ even, and it does not affect the coefficient of $q^4$. This contributes
+$\frac12\cdot\frac19\bigl(\frac79\cdot\frac4{15}+\frac29\cdot\frac1{15}\bigr)=\frac1{81}$ to the sum for $k=3$.
+
+Write $w=\lfloor\log_2z\rfloor$, and let $\iota(z)=1$ if $z\equiv\pm1\pmod{12}$ and $\iota(z)=0$ otherwise. By Propositions~\ref{prop:oddH} and \ref{prop:oddF},
+\[ [q]E_z^{\Fp}=4-4\cdot2^{-w},\qquad [q]E_z^{\Ff}=3-2\cdot2^{-w}+\tfrac12\iota(z)\qquad(z\ge3\text{ odd}), \]
+where the second formula also holds for $z=3$ and $z=5$. Moreover, $[q^4]E_z^{\Fp}=(1-2\cdot2^{-w})^2$ and $[q^4]E_z^{\Ff}=\frac14(1-4\cdot2^{-w})^2+\frac14\iota(z)$, except that the latter coefficient is $0$ instead of $\frac14$ for $z=3$, and $\frac14$ instead of $0$ for $z=5$. Let
+\begin{align*}
+\alpha&=\sum_{\substack{z\ge3\\z\text{ odd}}}\frac1{z^2}=\frac{\pi^2}8-1, &
+\chi&=\sum_{z\ge3}\frac{\iota(z)}{z^2}=\frac{\pi^2}{144\sin^2(\pi/12)}-1=\frac{\pi^2(2+\sqrt3)}{36}-1 .
+\end{align*}
+Then \eqref{eq:sum} and \eqref{eq:weights} give
+\begin{align*}
+\frac{c_3}p&=4+\frac1{24}+\frac{47}{108}+\frac1{81}+\frac{40}9\alpha-\frac{32}9\beta+\frac49\chi,\\
+\frac{c_6}p&=\frac{26}{49}+\frac1{24}+\frac5{1323}-\frac{32}{2025}+\frac23\alpha-\frac{32}9\beta+\frac{16}3\gamma+\frac29\chi,
+\end{align*}
+where $-\frac{32}{2025}=\frac89\cdot\frac14\bigl(\frac1{25}-\frac19\bigr)$ comes from $z=3$ and $z=5$. Inserting $\alpha$, $\chi$ and $p=3/\pi^2$ we obtain the formulas for $c_3$ and $c_6$ in \eqref{eq:c3} and \eqref{eq:c6}.
+% lax end
+
+\subsection*{Quadrilaterals and pentagons} For every set $P$ of $n$ points in general position,
+\begin{equation}\label{eq:Euler}
+\sum_{k\ge3}(-1)^{k+1}X_k(P)=\binom n2-n+1,\qquad \sum_{k\ge3}(-1)^{k+1}k\,X_k(P)=2\binom n2-|P\cap\partial\conv P|,
+\end{equation}
+see \cite{ER,AGM,PRS}. Since $X_k(P_m)=0$ for $k\ge7$, this gives $X_4(P_m)=2X_3(P_m)+X_6(P_m)-\frac32m^4+O(m^2)$ and $X_5(P_m)=X_3(P_m)+2X_6(P_m)-m^4+O(m^2)$. This completes the proof of Theorem~\ref{thm:main}. \qed
+
+\begin{remark}
+The coefficients of $q^2$ and $q^3$ in Section~\ref{sec:one} together with $\kappa_4,\kappa_5,\lambda_4,\lambda_5$ give $c_4$ and $c_5$ directly, without \eqref{eq:Euler}. We checked numerically, with more than 20 digits, that both ways lead to the same constants.
+\end{remark}
+
+\section{Lower bounds for perturbed grids}\label{sec:lower}
+
+In this section we prove Theorem~\ref{thm:lower}. Let $Q$ be a small perturbation of the $m\times m$ grid. We identify its points with the points of $\Lambda_m$.
+We begin with triangles. For a primitive vector $v=(a,b)$, $a\ge1$, and a line $\ell$ of direction $v$ which contains points of $\Lambda_m$, let $\ell^+$ and $\ell^-$ be the next parallel lattice lines above and below $\ell$, and let $N(\ell)=|\ell\cap\Lambda_m|$. Let
+$T(\ell)$ be the number of empty triangles of the subset of $Q$ that corresponds to $\ell\cap\Lambda_m$. Let $A(\ell)$ and $B(\ell)$ be the numbers of pairs $P,P+sv$ in $\ell\cap\Lambda_m$ with $s\ge2$ which are open up and open down in $Q$, respectively. Then
+\begin{equation}\label{eq:lb}
+X_3(Q)\ge 2p\,m^4+\sum_\ell\bigl(T(\ell)+N(\ell^+)A(\ell)+N(\ell^-)B(\ell)\bigr)-o(m^4).
+\end{equation}
+Indeed, all lattice triangles of area $\frac12$ are empty in $Q$; by Lemma~\ref{lem:equi}(b) there are $\frac13(\omega(1,0)+\omega(0,1))p\,m^4=2p\,m^4$ of them, up to $o(m^4)$. A triangle with the base $P,P+sv$, $s\ge2$, on $\ell$ and apex on $\ell^+$ is empty if and only if the base is open up. All these triangles, those on $\ell^-$ and the triangles counted by $T(\ell)$ are different.
+
+For $N\ge3$ and $x,y\ge0$ let $\Phi_N(x,y)$ be the minimum of $T+xA+yB$ over all configurations of $N$ points in general position with different first coordinates, where $T$, $A$, $B$ are the numbers of empty triangles and of open-up and open-down pairs with at least one point between them (with respect to the first coordinate). We put $\Phi_N=0$ for $N\le2$. By \eqref{eq:lb} the contribution of $\ell$ is at least $\Phi_{N(\ell)}(N(\ell^+),N(\ell^-))$. The numbers $N(\ell),N(\ell^+),N(\ell^-)$
+depend only on the grid.
+
+\begin{lemma}\label{lem:lines}
+For $Y>0$ and $\varphi\in\R$ let $N_\varphi(Y)$ be the number of integers $i$ with $0\le i+\varphi<Y$, and let $\varphi,\lambda$ be independent and uniformly distributed on $[0,1]$. Let $\Phi_N(x,y)\ge0$ be
+defined for all integers $N,x,y\ge0$, with $\Phi_N=0$ for $N\le2$. Then
+\[ \liminf_{m\to\infty}\frac1{m^4}\sum_\ell\Phi_{N(\ell)}\bigl(N(\ell^+),N(\ell^-)\bigr)\ \ge\ 6p\int_0^\infty\Exp\,\Phi_{N_\varphi(Y)}\bigl(N_{\varphi+\lambda}(Y),N_{\varphi-\lambda}(Y)\bigr)\frac{dY}{Y^4}. \]
+\end{lemma}
+
+The lemma is proved in the appendix; $Y$ is the ratio of the length of the chord which $\ell$ cuts out of the square and the length of $v$. The random variables $N_\varphi(Y)$, $N_{\varphi\pm\lambda}(Y)$ only take the values $\lfloor Y\rfloor$ and $\lfloor Y\rfloor+1$. With $u=Y-\lfloor Y\rfloor$, each of them equals $\lfloor Y\rfloor+1$ with probability $u$, any two of them are independent, and all three
+equal $\lfloor Y\rfloor+1$ with probability $\frac{u^2}2+2\max(0,u-\frac12)^2$. This determines the joint distribution. So the part of the integral with $\lfloor Y\rfloor=N_0$ is an explicit rational linear combination of the values $\Phi_N(x,y)$ with $N,x,y\in\{N_0,N_0+1\}$.
+
+It remains to bound $\Phi_N$ from below. For a configuration of $N$ points numbered by their first coordinates and $i<k<j$, let $\sigma(i,k,j)=1$ if $k$ lies above $ij$ and $0$ otherwise. For all $i_1<i_2<i_3<i_4$ the sequence
+\[ \sigma(i_1,i_2,i_3),\ \sigma(i_1,i_2,i_4),\ \sigma(i_1,i_3,i_4),\ \sigma(i_2,i_3,i_4) \]
+changes its value at most once. The functions $\sigma$ with this property are called \emph{signotopes} (of rank $3$) \cite{FW}, and $T,A,B$ can be read off from $\sigma$. There are $1\,232\,944$ signotopes for $N=8$ and $112\,018\,190$ for $N=9$. We computed $(T,A,B)$ for all of them. For $N\le9$ this gives a lower bound for $\Phi_N(x,y)$, which
+is attained by point sets in the cases that we tried. Some values are given in Table~\ref{tab:phi}.
+
+For $N\ge10$ we use three lower bounds and take the largest one.
+\begin{enumerate}
+\item If we remove the last point, we lose at least $N-2$ empty triangles, because this point is a vertex of the convex hull, and at least one pair which counts for $A$ or $B$, namely that of the points $N-2$ and $N$. So $\Phi_N(x,y)\ge\Phi_{N-1}(x,y)+N-2+\min(x,y)$.
+\item We have $T\ge h_3(N)$ and $A+B\ge N-2$, hence $\Phi_N(x,y)\ge h_3(N)+(N-2)\min(x,y)$. We use that $h_3(N)\ge N^2-5N+7$ for all $N\ge3$ \cite{Garcia} and $h_3(N)\ge N^2-\frac{32}7N+\frac{22}7$ for $N\ge12$ \cite[Corollary~9]{AFHHPV}.
+\item Let $W\in\{8,9\}$, and let $T_W,A_W,B_W$ be the contributions of the triangles with first and last vertices $i,j$ and of the pairs $ij$ with $j-i<W$. For every pair $ij$ with $j-i\ge2$ there is an empty triangle with first vertex $i$ and last vertex $j$, so $T\ge T_W+\frac12(N-W)(N-W+1)$. For $\theta\in\{0,\frac14,\frac12,\frac34,1\}$ the minimum of
+$\theta T_W+xA_W+yB_W$ over all sequences of signotopes on $W$ consecutive points, any two successive ones of which agree on their $W-1$ common points, can be computed by dynamic programming. If $D_\theta$ is this minimum, then $\Phi_N(x,y)\ge D_\theta+\frac\theta2(N-W)(N-W+1)+(1-\theta)h_3(N)$.
+\end{enumerate}
+We used (c) with $W=8$ for $N\le40$ and with $W=9$ for $N\le20$. For $N>40$ we use (b), and we apply (a) repeatedly, starting from $\Phi_{40}(x,y)\ge\Phi_{40}(39,39)+38\,(\min(x,y)-39)$; this holds for $x,y\ge39$, because $A+B\ge38$ for $40$ points. All these computations are done with integers. The evaluation of the integral over $Y\le2000$ in exact rational arithmetic gives
+\[ 2+6\int_0^\infty\Exp\,\Phi_{N_\varphi(Y)}\bigl(N_{\varphi+\lambda}(Y),N_{\varphi-\lambda}(Y)\bigr)\frac{dY}{Y^4}\ \ge\ 4.72, \]
+and $4.72\,p>1.43$. This proves the first inequality in Theorem~\ref{thm:lower}.
+
+Garc\'ia \cite{Garcia} (see also \cite{AFHHPV}) proved that for every set $P$ of $n$ points in general position, no two of which have the same second coordinate,
+\[ X_3(P)=n^2-5n+|P\cap\partial\conv P|+4+X_3'(P), \]
+where $X_3'(P)$ is the number of empty triangles which arise from a $5$-hole by joining its topmost vertex to the two vertices that are not adjacent to it. The condition on the second coordinates can be achieved by a rotation.
+Since every $5$-hole gives only one such triangle, $X_5(P)\ge X_3'(P)\ge X_3(P)-n^2$. So the second inequality follows from the first one.
+
+Finally, every set of $30$ points in general position has a $6$-hole \cite{HS}; this theorem has been formally verified \cite{SNGCCH}. So for every line $\ell$ with $N(\ell)\ge30$ the points of $Q$ that correspond to $\ell\cap\Lambda_m$ contain a $6$-hole, which is also a $6$-hole of $Q$. By Lemma~\ref{lem:lines}, applied to $\Phi_N=1$ for $N\ge30$ and $\Phi_N=0$
+for $N<30$, the number of these lines is at least $6p\int_{30}^\infty Y^{-4}\,dY\,m^4-o(m^4)=\frac{2p}{30^3}m^4-o(m^4)$, and $2p/30^3>2\cdot10^{-5}$. This proves Theorem~\ref{thm:lower}. \qed
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccccccccc}
+\toprule
+$N$ & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 12 & 16\\ \midrule
+lower bound for $\Phi_N(N,N)$ & 4 & 12 & 25 & 44 & 69 & 99 & 136 & 175 & 268 & 495\\
+average for $P_m$ & 4 & 12 & 26.5 & 46.6 & 72.1 & 103.2 & 142.2 & 187.6 & 297.9 & 594.3\\
+average for \cite{BV} & 4 & 12 & 26.5 & 47.0 & 72.5 & 104.0 & 143.8 & 190.5 & 304.0 & 608.0\\ \bottomrule
+\end{tabular}
+\medskip
+\caption{The contribution $T+N(A+B)$ of a line with $N$ points. For $N\le9$ the first row is the exact minimum.}\label{tab:phi}
+\end{table}
+
+Table~\ref{tab:phi} shows that for lines with at most $9$ points the sets $P_m$ are within $6\%$ of the optimum for a single line, and optimal for $N\le4$. The bound for longer lines, which account for about $88\%$ of the difference between our lower bound and $c_3$, is probably far from the truth: for $N=16$ the best configuration that we found by a heuristic search has $T+N(A+B)=561$.
+The constants for pentagons and hexagons in Theorem~\ref{thm:lower} are certainly far from optimal, too.
+
+\section{Concluding remarks}\label{sec:remarks}
+
+\subsection*{Horton's perturbation} If $\Ff_\tau$ is replaced by $H_\tau$ in the definition of $P_m$, the proof of Theorem~\ref{thm:main} becomes shorter, since all lines carry functions of type $H$. One obtains precisely the constants of \cite[Theorem~1]{BV}, for instance $p\bigl(4+\frac{35}{72}+\frac{16}3\alpha-\frac{16}3\beta\bigr)=1.619546\ldots$ for triangles. In \cite{BV} the signs are chosen at random and the expected number of holes is computed. Our argument
+shows that the same asymptotic formula holds for every choice of the signs, so that one explicit set satisfies all four inequalities in \eqref{eq:BV}.
+
+\subsection*{Finite sets} We counted the holes of $P_m$ for the signature $\tau_l(i)=(-1)^{b_l(i)}$ by computer; see Table~\ref{tab:finite}. For $m\le128$ this was done by two independent programs. For $m=128$ we also tried random signatures, which give nearly the same numbers. The convergence to $c_k$ is slow because of boundary effects, but the ratio to the numbers for Horton's perturbation is already close to its limit. The formulas in Propositions~\ref{prop:oddH}--\ref{prop:powers} were checked by a separate program for all $t\le72$, for several
+fixed signatures $\tau$, all four coefficients, and $v_2(a)\le3$ (types $\Ff$, $\Fp$).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rcccccccc}
+\toprule
+ & \multicolumn{4}{c}{$X_k(P_m)/m^4$} & \multicolumn{4}{c}{ratio to Horton's perturbation}\\ \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+$m$ & $k=3$ & $4$ & $5$ & $6$ & $k=3$ & $4$ & $5$ & $6$\\ \midrule
+16 & 1.5170 & 1.7095 & 0.8371 & 0.1504 & 0.9919 & 0.9818 & 0.9695 & 0.9554\\
+32 & 1.5746 & 1.8296 & 0.9276 & 0.1741 & 0.9899 & 0.9778 & 0.9636 & 0.9483\\
+64 & 1.5926 & 1.8698 & 0.9598 & 0.1830 & 0.9890 & 0.9759 & 0.9604 & 0.9436\\
+128 & 1.5986 & 1.8845 & 0.9727 & 0.1869 & 0.9888 & 0.9755 & 0.9601 & 0.9435\\
+256 & 1.6005 & 1.8893 & 0.9771 & 0.1883 & 0.9888 & 0.9754 & 0.9599 & 0.9433\\
+512 & 1.6011 & 1.8911 & 0.9789 & 0.1889 & 0.9888 & 0.9755 & 0.9601 & 0.9437\\
+$\infty$ & 1.6014 & 1.8922 & 0.9801 & 0.1893 & 0.9888 & 0.9755 & 0.9603 & 0.9440\\ \bottomrule
+\end{tabular}
+\medskip
+\caption{Numbers of holes of $P_m$ for finite $m$ (exact counts, divided by $m^4$ and rounded).}\label{tab:finite}
+\end{table}
+
+\subsection*{Other perturbations} One can place the four classes modulo $4$ at other heights, merge three or more levels, or use functions with other periods, and optimize the heights numerically. We tried this for periods up to $16$. First we made the optimistic assumption that the lines of all directions carry functions of
+one and the same type, which can be chosen freely. Compared with the type $\Ff$ under the same assumption, the number of $k$-holes decreased by at most about $0.4\%$ for each $k$. In reality the functions on the lines of all directions are determined by one perturbation of the grid.
+When this was taken into account, which we did only for triangles, the gain over $P_m$ was less than $0.01\%$. We also tried to add points to $P_m$ or to
+remove points from it; every such change that we tested increases $X_3(P)/|P|^2$. So it seems that a substantial improvement of the constants needs an idea different from the perturbation of a grid. It would be interesting to know the smallest constant that can be obtained from perturbed grids.
+
+There is a simple obstacle for constructions which, like ours, have the same open pairs as Horton's perturbation. Let $Q$ be a small perturbation of the $m\times m$ grid in which the same pairs of points on non-vertical lines are open up, and the same are open down, as in $P_m$. Then $Q$ has the same two-line and three-line triangles as $P_m$ on these lines.
+For every pair $P,P+tv$ with $t\ge2$ there is an empty triangle on its line with first vertex $P$ and last vertex $P+tv$, and there are at least two of them if the pair is neither open up nor open down. By Lemma~\ref{lem:open}, a pair is open only if $t=2^e$, and by Lemmas~\ref{lem:equi}(a) and~\ref{lem:signs}(a) the proportion of open pairs is then $2\cdot2^{-e}$. Hence
+\[ X_3(Q)\ \ge\ p\Bigl(4+\frac1{24}+\sum_{t\ge2}\frac2{t^2}-\sum_{e\ge1}\frac{2\cdot2^{-e}}{4^e}\Bigr)m^4-o(m^4)=\Bigl(1+\frac{295}{56\pi^2}\Bigr)m^4-o(m^4), \]
+and $1+\frac{295}{56\pi^2}=1.5337\ldots$. So the constant $c_3$ could be lowered below this value only by changing the open pairs.
+
+\ifx\authorthanks\empty\else
+\subsection*{Acknowledgements}
+\authorthanks
+\fi
+
+\appendix
+\section{Equidistribution}
+
+\subsection*{Proof of Lemma~\ref{lem:equi}(a)} The number of $P\in\Lambda_m$ with $P+tv\in\Lambda_m$ and prescribed $x(P)$ modulo $M$ is $\frac1M(m-ta)_+(m-t|b|)_++O(m)$. The primitive vectors in a residue class $v_0$ that is primitive modulo $M$ have the density $\frac1{\zeta(2)}\big/\bigl(\frac34M^2\bigr)$. Since
+\[ \frac1{\zeta(2)}\int_{a>0}(1-ta)_+(1-t|b|)_+\,da\,db=\frac6{\pi^2}\cdot\frac1{2t}\cdot\frac1t=\frac p{t^2}, \]
+the claim follows.
+
+\subsection*{A lemma on \texorpdfstring{$\SL(\Z)$}{SL(2,Z)}}
+\begin{lemma}\label{lem:SL2}
+Let $M=2^R$, $R\ge1$, $\gamma_0\in\SL(\Z/M)$, and let $\Psi\colon\R^2\times\R^2\to\R$ be bounded with compact support and continuous outside a closed set $\mathcal D$ such that $\{(v,\lambda)\in\R^2\times\R:(v,\lambda v)\in\mathcal D\}$ has measure $0$. Then, as $m\to\infty$, the sum of $\Psi(v/m,u/m)$ over all $v=(a,b),u=(a',b')\in\Z^2$ with $a\ge1$, $\det(v,u)=1$ and
+$(v,u)\equiv\gamma_0\pmod M$ is
+\[ \frac{m^2}{\zeta(2)\,|\SL(\Z/M)|}\int_{a>0}\int_\R\Psi(v,\lambda v)\,d\lambda\,dv+o(m^2). \]
+\end{lemma}
+\begin{proof}
+Let $\Psi(v,u)=0$ unless $|v|,|u|\le C$ (maximum norm). For given primitive $v$ the vectors $u$ with $\det(v,u)=1$ form a progression with difference $v$, so there are $O(1+m/|v|)$ of them with $|u|\le Cm$. This implies the following two bounds for the number of pairs $(v,u)$ with $|v|,|u|\le Cm$ and $\det(v,u)=1$: at most $O(\eta\log(1/\eta)\,m^2)$ of them satisfy
+$1\le a\le\eta m$, for $0<\eta<\frac12$, and at most $O(2^{-J}\log(1/\eta)\,m^2)$ of them satisfy $a>\eta m$ and $2^J\mid a$. So we may restrict the sum to the $a>\eta m$ with $v_2(a)<J$, and let $m\to\infty$, then $J\to\infty$, then $\eta\to0$. By the usual approximation argument we may assume that $\Psi$ is continuous.
+
+Fix $a$. The pair $(b,a')$ determines $b'=(1+a'b)/a$, and $u=\frac{a'}av+O(1/(\eta m))$. So $\Psi(v/m,u/m)$ is, up to $o(1)$, a continuous function of $a/m,b/m,a'/m$. We count the pairs $(b,a')$ in a product $I\times I'$ of two intervals of length $O(m)$ which belong to the set $\mathcal R_a$ of all $(b,a')$ with $a'b\equiv-1\pmod a$ and $(v,u)\equiv\gamma_0\pmod M$.
+Let $\gamma_0$ have the columns $(\alpha_0,\beta_0)$ and $(\alpha_0',\beta_0')$. We need $a\equiv\alpha_0\pmod M$. Then $\mathcal R_a$ is described by the congruences
+\[ a'b\equiv-1+a\beta_0'\pmod{aM},\qquad b\equiv\beta_0,\ a'\equiv\alpha_0'\pmod M, \]
+so it is a union of residue classes modulo $aM$. Write $a=2^ia_1$ with $a_1$ odd. Modulo $a_1$ the first congruence becomes $a'b\equiv-1$, and there are $\varphi(a_1)$ solutions. If $i=0$, the conditions modulo $M$ are $b\equiv\beta_0$, $a'\equiv\alpha_0'$, and the first congruence modulo $M$ follows from them. If $i\ge1$, then
+$\beta_0$ and $\alpha_0'$ are odd, there are $2^i$ choices for $b$ modulo $2^iM$, $a'$ is determined by $b$ modulo $2^iM$, and $a'\equiv\alpha_0'\pmod M$ holds automatically. So in all cases $\mathcal R_a$ consists of $2^i\varphi(a_1)$ classes modulo $aM$, and its density is
+\begin{equation}\label{eq:density}
+\frac{2^i\varphi(a_1)}{(aM)^2}=\frac1{aM^2}\cdot\frac{\varphi(a_1)}{a_1}.
+\end{equation}
+Expanding the indicator functions of $I$ and $I'$ into additive characters modulo $aM$ we see that the number of elements of $\mathcal R_a$ in $I\times I'$ equals $|I||I'|$ times \eqref{eq:density} up to an error
+\[ O\Bigl(1+\frac1{(aM)^2}\sum_{(h,h')\ne(0,0)}\min\Bigl(m,\frac{aM}{|h|}\Bigr)\min\Bigl(m,\frac{aM}{|h'|}\Bigr)|S(h,h')|\Bigr), \]
+where $|h|,|h'|\le aM/2$ and
+\[ S(h,h')=\sum_{(b,a')\in\mathcal R_a}e^{2\pi i(hb+h'a')/(aM)}; \]
+here $\mathcal R_a$ is regarded as a set of residues modulo $aM$. By the Chinese remainder theorem, $S(h,h')$ is a product of a Kloosterman sum modulo $a_1$ and a sum with $2^i\le 2^J$ terms. By Weil's bound \cite[Corollary~11.12]{IK}, $|S(h,h')|\le2^J\,d(a_1)\,a_1^{1/2}\gcd(h,h',a_1)^{1/2}$. Since $\eta m<a\le Cm$, the error is
+$O(m^{1/2+\eps})$ for every $\eps>0$, with a constant that depends on $\eta,J,M,\eps$. The sum over all $a\le Cm$ of these errors is $o(m^2)$.
+
+In the main term we use that $\varphi(a_1)/a_1$ has the mean value $\prod_{q>2}(1-q^{-2})=\frac8{\pi^2}$ over the integers $a\equiv\alpha_0\pmod M$, where $q$ runs over the odd primes. Hence, after the limits $J\to\infty$, $\eta\to0$, the sum is asymptotically
+\[ m^2\cdot\frac1M\cdot\frac8{\pi^2}\cdot\frac1{M^2}\int_{a>0}\int_\R\int_\R\Psi\Bigl((a,b),\frac{a'}a(a,b)\Bigr)\frac{da'}a\,db\,da=\frac{8m^2}{\pi^2M^3}\int_{a>0}\int_\R\Psi(v,\lambda v)\,d\lambda\,dv, \]
+and $\zeta(2)|\SL(\Z/M)|=\frac{\pi^2}6\cdot\frac34M^3=\frac{\pi^2M^3}8$.
+\end{proof}
+
+\subsection*{Proof of Lemma~\ref{lem:equi}(b),(c)} For given $v,u$, the number of $P\in\Lambda_m$ which satisfy the conditions in (b) and have a prescribed residue $x(P)$ modulo $M$ is $\frac{m^2}M\Psi(\frac vm,\frac um)+O(m)$, where $\Psi(v,u)$ is the area of the set of all $P\in\R^2$ with $P,P+sv,P+u,P+u+s'v\in[0,1]^2$. The function $\Psi$ is continuous with compact support, because $s,s'$ are not both $0$, and only $O(m^2)$ pairs $(v,u)$
+occur. So equidistribution follows from Lemma~\ref{lem:SL2}, and the number of triples is asymptotically $m^4$ times
+\begin{equation}\label{eq:I}
+\frac6{\pi^2}\int_{a>0}\int_\R\Psi(v,\lambda v)\,d\lambda\,dv .
+\end{equation}
+Write $v=r(\cos\vartheta,\sin\vartheta)$ with $|\vartheta|<\frac\pi2$, $dv=r\,dr\,d\vartheta$. The points $P$, $P+\lambda v$ lie on a line $\ell$ of direction $\vartheta$. If $c(\ell)$ is the length of the chord $\ell\cap[0,1]^2$, then $P$ and $P+sv$ lie in the chord if and only if $P$ lies in a segment of length $(c-sr)_+$, and similarly for $P+\lambda v$. The variable $\lambda$ is $1/r$ times a length. So \eqref{eq:I} equals
+\[ \frac6{\pi^2}\iint\int_0^\infty(c-sr)_+(c-s'r)_+\,dr\,d\ell\,d\vartheta=\frac6{\pi^2}\iint c(\ell)^3\,d\ell\,d\vartheta\int_0^{1/\max(s,s')}(1-sy)(1-s'y)\,dy, \]
+where $d\ell$ is the measure on the lines of direction $\vartheta$ given by their distance from the origin. By Crofton's formula \cite{Santalo} we have $\iint c^3\,d\ell\,d\vartheta=3$ for a convex set of area $1$. (To see this, compute the measure $1$ of the set of all pairs of points of the square by first choosing the line through the two points: $1=\iint\int_0^c\int_0^c|\xi-\xi'|\,d\xi\,d\xi'\,d\ell\,d\vartheta=\frac13\iint c^3\,d\ell\,d\vartheta$.) With $s_+=\max(s,s')$ and
+$s_-=\min(s,s')$ the last integral is
+\[ \frac1{s_+}-\frac{s_++s_-}{2s_+^2}+\frac{s_-}{3s_+^2}=\frac{3s_+-s_-}{6s_+^2}. \]
+Together we obtain $\frac6{\pi^2}\cdot3\cdot\frac16\omega(s,s')=p\,\omega(s,s')$. This proves (b).
+
+In (c), let $\Psi(v,u)$ be the area of the set of all $P\in\R^2$ with $P,P+2v,P+2u\in[0,1]^2$ if $a'<0$, and $0$ otherwise. Equidistribution follows as before. To find the number of triples, note that the number of triples $(P,v,u)$ with $\det(v,u)=1$, $a\ge1$ and $P,P+v,P+u\in\Lambda_m$ is $3p\,m^4+o(m^4)$ by (b). Each lattice triangle of area $\frac12$ without vertical side has three descriptions of this kind with $\det(v,u)=1$ if $a$ may have both signs, and
+$(P,v,u)\mapsto(m',-v,-u)$, where $m'=(m-1,m-1)-P$, shows that half of all descriptions have $a\ge1$. So there are $2p\,m^4+o(m^4)$ such triangles. Replacing $[0,1]^2\ni P,P+v,P+u$ by $P,P+2v,P+2u$ in \eqref{eq:I} amounts to the substitution $v\mapsto\frac12v$, which multiplies the integral by $\frac14$. So there are $\frac p2m^4+o(m^4)$ triangles as in Lemma~\ref{lem:types}. By the symmetry
+$y\mapsto m-1-y$ of the grid, the middle vertex $A$ (with respect to the first coordinate) lies below the opposite side in half of them, and these triangles correspond to the triples in (c). \qed
+
+\subsection*{Proof of Lemma~\ref{lem:lines}} Let $0<\eta<1$. We only consider lines $\ell$ whose direction $v=(a,b)$, $a\ge1$, satisfies $|v|\ge\eta m$ (maximum norm). This is allowed since $\Phi\ge0$, and at the end we let $\eta\to0$ and use monotone convergence.
+A line $\ell$ with $N(\ell)\ge1$ is determined by $v$ and its first point $P\in\Lambda_m$, that is, $P-v\notin\Lambda_m$. Let $u$ be the vector with $\det(v,u)=1$ and $0\le\langle u,v\rangle<\langle v,v\rangle$, so that $\ell^{\pm}$ contains $P\pm u$.
+
+For $v,u\in\R^2$ let $\Psi(v,u)$ be the integral of $\Phi_N(N^+,N^-)$ over all $P\in[0,1]^2$ with $P-v\notin[0,1]^2$, where $N,N^+,N^-$ are the numbers of integers $i$ with $P+iv$, $P+u+iv$, $P-u+iv\in[0,1]^2$, respectively, provided that $|v|\ge\eta$, $|u|\le2$ and
+$0\le\langle u,v\rangle<\langle v,v\rangle$; otherwise let $\Psi(v,u)=0$. The numbers $N,N^\pm$ are at most $1+1/\eta$, and $\Phi_N=0$ for $N\le2$. So $\Psi$ is bounded and has compact support, and by dominated convergence it is continuous at $(v,u)$ unless $|v|=\eta$, $|u|=2$ or
+$\langle u,v\rangle\in\{0,\langle v,v\rangle\}$. The sum of $\Phi_{N(\ell)}(N(\ell^+),N(\ell^-))$ over all lines $\ell$ of direction $v$ is $m^2\Psi(\frac vm,\frac um)+O(m)$, with a constant that depends on $\eta$ and $\Phi$. So Lemma~\ref{lem:SL2} with $M=2$, summed over all $\gamma_0\in\SL(\Z/2)$, shows that the sum over all lines with $|v|\ge\eta m$ is asymptotically $m^4$ times
+\[ \frac6{\pi^2}\int_{a>0,\,|v|\ge\eta}\int_0^1\Psi(v,\lambda v)\,d\lambda\,dv . \]
+If $u=\lambda v$, then $P$ and $P\pm u$ lie on the same line. Let $c$ be the length of its intersection with the square, let $r$ be the Euclidean length of $v$, and let $\varphi r$ be the distance of $P$ from the beginning of the chord, so $0\le\varphi<1$. Then $N=N_\varphi(c/r)$ and $N^\pm=N_{\varphi\pm\lambda}(c/r)$. In the limit $\eta\to0$ we obtain, as in the proof of
+Lemma~\ref{lem:equi}(b),
+\[ \frac6{\pi^2}\iint\int_0^\infty\Bigl(\int_0^1\int_0^1\Phi_{N_\varphi(c/r)}\bigl(N_{\varphi+\lambda}(c/r),N_{\varphi-\lambda}(c/r)\bigr)\,d\lambda\,d\varphi\Bigr)r^2\,dr\,d\ell\,d\vartheta, \]
+and the substitution $r=c/Y$, $r^2dr=c^3Y^{-4}dY$ and $\iint c^3\,d\ell\,d\vartheta=3$ give the claim. \qed
+
+\begin{thebibliography}{99}
+\bibitem{ABHKPSVV} O. Aichholzer, M. Balko, T. Hackl, J. Kyn\v cl, I. Parada, M. Scheucher, P. Valtr, B. Vogtenhuber, A superlinear lower bound on the number of 5-holes, J. Combin. Theory Ser. A 173 (2020), 105236, \doi{10.1016/j.jcta.2020.105236}.
+\bibitem{AFHHPV} O. Aichholzer, R. Fabila-Monroy, T. Hackl, C. Huemer, A. Pilz, B. Vogtenhuber, Lower bounds for the number of small convex $k$-holes, Comput. Geom. 47 (2014), 605--613, \doi{10.1016/j.comgeo.2013.12.002}.
+\bibitem{AGM} C. Ahrens, G. Gordon, E. W. McMahon, Convexity and the beta invariant, Discrete Comput. Geom. 22 (1999), 411--424, \doi{10.1007/PL00009469}.
+\bibitem{ASP} O. Astudillo-Marb\'an, O. Sol\'e-Pi, There are many 5-holes, preprint, \href{https://arxiv.org/abs/2603.18484}{arXiv:2603.18484} (2026).
+\bibitem{BD} A. Balog, J.-M. Deshouillers, On some convex lattice polytopes, in: Number Theory in Progress, vol. 2, de Gruyter, Berlin, 1999, 591--606, \doi{10.1515/9783110285581.591}.
+\bibitem{BF} I. B\'ar\'any, Z. F\"uredi, Empty simplices in Euclidean space, Canad. Math. Bull. 30 (1987), 436--445, \doi{10.4153/CMB-1987-064-1}.
+\bibitem{BK} I. B\'ar\'any, Gy. K\'arolyi, Problems and results around the Erd\H os--Szekeres convex polygon theorem, in: Discrete and Computational Geometry (Tokyo, 2000), Lecture Notes in Comput. Sci. 2098, Springer, Berlin, 2001, 91--105, \doi{10.1007/3-540-47738-1_7}.
+\bibitem{BV} I. B\'ar\'any, P. Valtr, Planar point sets with a small number of empty convex polygons, Studia Sci. Math. Hungar. 41 (2004), 243--266, \doi{10.1556/SScMath.41.2004.2.4}.
+\bibitem{Dumitrescu} A. Dumitrescu, Planar sets with few empty convex polygons, Studia Sci. Math. Hungar. 36 (2000), 93--109, \doi{10.1556/SScMath.36.2000.1-2.9}.
+\bibitem{ER} P. Edelman, V. Reiner, Counting the interior points of a point configuration, Discrete Comput. Geom. 23 (2000), 1--13, \doi{10.1007/PL00009483}.
+\bibitem{FW} S. Felsner, H. Weil, Sweeps, arrangements and signotopes, Discrete Appl. Math. 109 (2001), 67--94, \doi{10.1016/S0166-218X(00)00232-8}.
+\bibitem{Garcia} A. Garc\'ia, A note on the number of empty triangles, in: Computational Geometry (EGC 2011), Lecture Notes in Comput. Sci. 7579, Springer, Berlin, 2012, 249--257, \doi{10.1007/978-3-642-34191-5_24}.
+\bibitem{Gerken} T. Gerken, Empty convex hexagons in planar point sets, Discrete Comput. Geom. 39 (2008), 239--272, \doi{10.1007/s00454-007-9018-x}.
+\bibitem{HS} M. J. H. Heule, M. Scheucher, Happy ending: an empty hexagon in every set of 30 points, in: Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2024), Lecture Notes in Comput. Sci. 14570, Springer, Cham, 2024, 61--80, \doi{10.1007/978-3-031-57246-3_5}.
+\bibitem{Horton} J. D. Horton, Sets with no empty convex 7-gons, Canad. Math. Bull. 26 (1983), 482--484, \doi{10.4153/CMB-1983-077-8}.
+\bibitem{IK} H. Iwaniec, E. Kowalski, Analytic Number Theory, Amer. Math. Soc. Colloq. Publ. 53, Providence, RI, 2004, \doi{10.1090/coll/053}.
+\bibitem{KM} M. Katchalski, A. Meir, On empty triangles determined by points in the plane, Acta Math. Hungar. 51 (1988), 323--328, \doi{10.1007/BF01903339}.
+\bibitem{Nicolas} C. M. Nicol\'as, The empty hexagon theorem, Discrete Comput. Geom. 38 (2007), 389--397, \doi{10.1007/s00454-007-1343-6}.
+\bibitem{PRS} R. Pinchasi, R. Radoi\v ci\'c, M. Sharir, On empty convex polygons in a planar point set, J. Combin. Theory Ser. A 113 (2006), 385--419, \doi{10.1016/j.jcta.2005.03.007}.
+\bibitem{Rabinowitz} S. Rabinowitz, A census of convex lattice polygons with at most one interior lattice point, Ars Combin. 28 (1989), 83--96.
+\bibitem{Santalo} L. A. Santal\'o, Integral Geometry and Geometric Probability, 2nd ed., Cambridge Univ. Press, Cambridge, 2004, \doi{10.1017/CBO9780511617331}.
+\bibitem{SNGCCH} B. Subercaseaux, W. Nawrocki, J. Gallicchio, C. Codel, M. Carneiro, M. J. H. Heule, Formal verification of the empty hexagon number, in: 15th International Conference on Interactive Theorem Proving (ITP 2024), LIPIcs 309, Schloss Dagstuhl, 2024, 35:1--35:19, \doi{10.4230/LIPIcs.ITP.2024.35}.
+\bibitem{Valtr92} P. Valtr, Convex independent sets and 7-holes in restricted planar point sets, Discrete Comput. Geom. 7 (1992), 135--152, \doi{10.1007/BF02187831}.
+\bibitem{Valtr95} P. Valtr, On the minimum number of empty polygons in planar point sets, Studia Sci. Math. Hungar. 30 (1995), 155--163.
+\bibitem{Companion} S. Wang, Many empty pentagons and hexagons in point sets of small spread, companion paper, 2026, \ifx\companionid\empty\url{https://github.com/3dywang123-glitch/math20291223}\else\href{https://arxiv.org/abs/\companionid}{arXiv:\companionid}\fi.
+\end{thebibliography}
+
+\end{document}
