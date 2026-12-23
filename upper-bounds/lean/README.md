@@ -1,7 +1,7 @@
 # Lean verification of "Planar point sets with fewer empty convex polygons"
 
 Lean 4.37.1 with Mathlib v4.37.1. There is no `sorry`, and only the three standard axioms of Lean are
-used. The code was written by Claude Opus 5.6 (Anthropic). No person has reviewed it.
+used. The code was written by a large language model. No person has reviewed it.
 
 **The four upper bounds of Theorem 1 are verified completely**, that is, without any assumption:
 

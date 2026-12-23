@@ -1,7 +1,7 @@
 Programs for the paper "Planar point sets with fewer empty convex polygons"
 
-The programs were written by the language models named in the Methodology section of the paper, in two rounds.  This folder contains
-the first set (Claude Opus 5.5).  The folder verify/ contains the second set (Claude Opus 5.6), which does not use the code of the
+The programs were written by large language models, in two rounds, with two versions of the model.  This folder contains
+the first set.  The folder verify/ contains the second set, which does not use the code of the
 first one; see verify/README.txt.  The folder ../lean contains a
 complete formal proof of the four upper bounds of Theorem 1 in Lean 4.  Numbers of theorems, sections and equations refer to the paper.
 

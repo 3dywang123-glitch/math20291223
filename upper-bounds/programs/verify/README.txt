@@ -1,6 +1,6 @@
 Second set of programs for the paper "Planar point sets with fewer empty convex polygons".
 
-They were written by Claude Opus 5.6 in December 2026, after the first set of programs (in the folder above) and without using
+They were written by a large language model in December 2026, after the first set of programs (in the folder above) and without using
 its code.  Numbers of theorems, sections and equations refer to the paper.  The C++ programs need C++17, for instance
 
   g++ -O2 -std=c++17 -pthread words.cpp -o words                 cl /O2 /EHsc /std:c++17 words.cpp

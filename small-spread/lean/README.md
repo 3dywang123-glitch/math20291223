@@ -1,7 +1,7 @@
 # Lean verification of "Many empty pentagons and hexagons in point sets of small spread"
 
 Lean 4.37.1 with Mathlib v4.37.1. There is no `sorry`, and only the three standard axioms of Lean are used.
-The code was written by Claude Opus 5.6 (Anthropic). No person has reviewed it.
+The code was written by a large language model. No person has reviewed it.
 
 All lemmas, theorems, propositions and corollaries of the paper are verified. Two results which the paper quotes from
 the literature are proved here as well: Harborth's theorem that every set of 10 points in general position has a
