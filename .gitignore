@@ -1,0 +1,9 @@
+.lake/
+__pycache__/
+*.exe
+*.obj
+*.o
+*.aux
+*.log
+*.out
+*.toc
